@@ -65,8 +65,8 @@ aucun compte GitHub n'est nécessaire de leur côté.
    reçoit un e-mail en français, choisit son mot de passe et arrive directement dans `/admin/`.
 5. **Formulaire de contact** : *Forms* → activer la détection, puis *Form notifications* → e-mail
    vers l'adresse de l'association.
-6. Remplacer `academie-droit.netlify.app` par l'adresse réelle dans `public/admin/config.yml`
-   (`site_url`, `display_url`) et `astro.config.mjs` (`site`).
+6. Adresse actuelle : `academie-droit-amu.netlify.app`. En cas de nom de domaine, la remplacer dans
+   `public/admin/config.yml` (`site_url`, `display_url`) et `astro.config.mjs` (`site`).
 7. (Facultatif) **Nom de domaine** : *Domain management* sur Netlify.
 8. **Passation** : remettre au bureau les identifiants du compte Netlify (adresse de l'asso).
    C'est le seul compte qu'il aura à conserver ; il sert uniquement à inviter ou retirer des membres.
