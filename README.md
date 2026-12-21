@@ -64,8 +64,9 @@ aucun compte GitHub n'est nécessaire de leur côté.
      confirmation, récupération, changement d'e-mail) si l'asso passe un jour en Pro.
 4. **Inviter le bureau** : *Identity → Invite users* → saisir les adresses e-mail. Chaque membre
    reçoit un e-mail (en anglais, voir ci-dessus), choisit son mot de passe et arrive directement dans `/admin/`.
-5. **Formulaire de contact** : *Forms* → activer la détection, puis *Form notifications* → e-mail
-   vers l'adresse de l'association.
+5. **Formulaire de contact** : *Forms* → activer la détection. Netlify ne repère le formulaire
+   qu'au **déploiement suivant** : publier une modification (ou relancer un déploiement), puis
+   *Forms* → *Form notifications* → *Email notification* vers l'adresse de l'association.
 6. Adresse actuelle : `academie-droit-amu.netlify.app`. En cas de nom de domaine, la remplacer dans
    `public/admin/config.yml` (`site_url`, `display_url`) et `astro.config.mjs` (`site`).
 7. (Facultatif) **Nom de domaine** : *Domain management* sur Netlify.
