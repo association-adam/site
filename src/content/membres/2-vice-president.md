@@ -1,5 +1,5 @@
 ---
-nom: Prénom Nom
+nom: Carla Zironi
 role: Vice-président·e
 pole: Bureau restreint
 photo: ""
