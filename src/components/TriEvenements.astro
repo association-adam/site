@@ -1,0 +1,32 @@
+---
+// Le site est statique : il est reconstruit à chaque publication, pas chaque jour.
+// Ce petit script, exécuté dans le navigateur, déplace donc automatiquement les
+// événements terminés de « À venir » vers « Passés » (et les retire de l'accueil).
+---
+<script>
+  // « Maintenant » en heure de Paris, au même format que les dates saisies dans l'admin.
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).formatToParts(new Date()).map((x) => [x.type, x.value]),
+  );
+  const maintenant = Date.parse(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:00Z`);
+
+  document.querySelectorAll<HTMLElement>('[data-a-venir]').forEach((liste) => {
+    const passes = liste.dataset.aVenir ? document.querySelector<HTMLElement>(liste.dataset.aVenir) : null;
+    const limite = Number(liste.dataset.limite || 0);
+    liste.querySelectorAll<HTMLElement>('.evt').forEach((carte) => {
+      if (Number(carte.dataset.fin) < maintenant) {
+        carte.classList.add('passe');
+        if (passes) { passes.prepend(carte); passes.querySelector('.vide')?.remove(); }
+        else carte.remove();
+      }
+    });
+    if (limite) [...liste.querySelectorAll('.evt')].slice(limite).forEach((c) => c.remove());
+    if (passes?.querySelector('.evt')) passes.closest('section')?.removeAttribute('hidden');
+    if (!liste.querySelector('.evt') && !liste.querySelector('.vide')) {
+      liste.insertAdjacentHTML('beforeend', '<p class="vide">Aucun événement à venir pour le moment. Revenez bientôt !</p>');
+    }
+  });
+</script>

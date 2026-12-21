@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import Download from '@lucide/astro/icons/download';
+import Printer from '@lucide/astro/icons/printer';
+import Base from '../../layouts/Base.astro';
+import BandeauPage from '../../components/BandeauPage.astro';
+
+// Une page est créée pour chaque document dont le texte a été rédigé dans l'admin.
+export async function getStaticPaths() {
+  const docs = await getCollection('documents', (d) => !!d.body?.trim());
+  return docs.map((doc) => ({ params: { id: doc.id }, props: { doc } }));
+}
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+---
+<Base titre={doc.data.titre} description={doc.data.description}>
+  <BandeauPage surtitre={doc.data.categorie} titre={doc.data.titre} intro={doc.data.description} />
+  <section class="section">
+    <div class="conteneur">
+      <article class="prose doc"><Content /></article>
+      <div class="actions">
+        <a class="lien" href="/documents/"><ArrowLeft size={14} strokeWidth={1.6} /> Tous les documents</a>
+        <button type="button" class="lien" data-imprimer><Printer size={14} strokeWidth={1.6} /> Imprimer / PDF</button>
+        {doc.data.fichier && <a class="lien" href={doc.data.fichier} download><Download size={14} strokeWidth={1.6} /> Télécharger le fichier</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+<script>document.querySelector('[data-imprimer]')?.addEventListener('click', () => window.print());</script>
+<style>
+  .doc > :global(p:first-child::first-letter) { all: unset; }
+  .actions { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--trait); }
+  button.lien { border: 0; background-color: transparent; font: inherit; font-size: .82rem; cursor: pointer; }
+  @media print {
+    :global(header.entete), :global(footer.pied), :global(.bandeau-page .fil), :global(.bandeau-page .embleme), .actions { display: none !important; }
+    :global(.bandeau-page) { background: none !important; color: var(--encre) !important; padding: 0 0 12pt !important; }
+    :global(.bandeau-page p) { color: var(--gris) !important; }
+    .section { padding: 0; }
+  }
+</style>

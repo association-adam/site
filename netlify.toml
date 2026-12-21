@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Les fichiers déposés dans « Documents utiles » restent publics, mais on demande
+# aux moteurs de recherche de ne pas les indexer.
+[[headers]]
+  for = "/uploads/documents/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { dateCourte } from '../lib/utils';
+interface Props { actu: CollectionEntry<'actualites'>; delai?: number }
+const { actu, delai = 0 } = Astro.props;
+const d = actu.data;
+---
+<article class="carte" data-reveal style={`--delai:${delai}ms`}>
+  {d.image
+    ? <div class="vignette"><img src={d.image} alt="" loading="lazy" /></div>
+    : <div class="vignette vignette--vide" aria-hidden="true"><img src="/images/embleme-or.webp" alt="" loading="lazy" /></div>}
+  <div class="carte__corps">
+    <time class="etiquette" datetime={d.date.toISOString()}>{dateCourte(d.date)}</time>
+    <h3><a class="etendu" href={`/actualites/${actu.id}/`}>{d.titre}</a></h3>
+    <p>{d.resume}</p>
+    <span class="suite">Lire l'article <ArrowRight size={14} strokeWidth={1.6} /></span>
+  </div>
+</article>
+<style>
+  h3 { font-size: 1.5rem; }
+  .suite { display: inline-flex; align-items: center; gap: .5em; margin-top: auto; padding-top: 14px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--bordeaux); font-weight: 500; }
+  .suite :global(svg) { transition: transform .3s var(--ease); }
+  :global(.carte:hover) .suite :global(svg) { transform: translateX(4px); }
+</style>

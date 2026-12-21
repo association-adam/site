@@ -1,0 +1,39 @@
+---
+// Bandeau de logos qui défile lentement (s'arrête au survol).
+import type { CollectionEntry } from 'astro:content';
+interface Props { partenaires: CollectionEntry<'partenaires'>[] }
+const { partenaires } = Astro.props;
+// On répète la liste pour qu'elle remplisse toujours la largeur de l'écran.
+const rep = Math.max(1, Math.ceil(8 / Math.max(partenaires.length, 1)));
+const serie = Array.from({ length: rep }, () => partenaires).flat();
+---
+<div class="defile" style={`--duree:${serie.length * 5}s`}>
+  {[0, 1].map((n) => (
+    <ul class="serie" aria-hidden={n === 1 ? 'true' : undefined}>
+      {serie.map((p) => (
+        <li>
+          <a href={p.data.site || '/partenaires/'} target={p.data.site ? '_blank' : undefined} rel="noopener" title={p.data.nom} tabindex={n === 1 ? -1 : undefined}>
+            {p.data.logo ? <img src={p.data.logo} alt={p.data.nom} loading="lazy" /> : <span>{p.data.nom}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ))}
+</div>
+<style>
+  .defile { display: flex; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+  .serie { list-style: none; margin: 0; padding: 0; display: flex; flex: none; animation: defile var(--duree) linear infinite; }
+  .defile:hover .serie { animation-play-state: paused; }
+  li { flex: none; }
+  a { display: grid; place-items: center; width: 240px; height: 110px; margin-right: 20px; padding: 20px 28px; border: 1px solid var(--trait); border-radius: var(--rayon); background: var(--blanc); color: var(--encre); text-decoration: none; text-align: center; transition: border-color .3s var(--ease), box-shadow .3s var(--ease); }
+  a:hover { border-color: var(--or); box-shadow: var(--ombre); color: var(--bordeaux); }
+  img { max-height: 58px; width: auto; object-fit: contain; filter: grayscale(1); opacity: .75; transition: filter .3s, opacity .3s; }
+  a:hover img { filter: none; opacity: 1; }
+  span { font-family: var(--titre); font-size: 1.2rem; font-weight: 600; line-height: 1.2; }
+  @keyframes defile { to { transform: translateX(-100%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .defile { flex-wrap: wrap; mask-image: none; -webkit-mask-image: none; }
+    .serie { animation: none; flex-wrap: wrap; gap: 12px 0; }
+    .serie[aria-hidden] { display: none; }
+  }
+</style>

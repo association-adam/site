@@ -1,0 +1,60 @@
+---
+import Reseaux from './Reseaux.astro';
+import reglages from '../data/reglages.json';
+const annee = new Date().getFullYear();
+---
+<footer class="pied">
+  <div class="conteneur">
+    <div class="haut">
+      <img class="bandeau" src="/images/bandeau-or.webp" alt={reglages.nom} width="1317" height="354" loading="lazy" />
+      <Reseaux clair />
+    </div>
+    <div class="colonnes">
+      <div>
+        <h4>L'association</h4>
+        <p>{reglages.sous_titre}</p>
+      </div>
+      <div>
+        <h4>Le site</h4>
+        <ul>
+          <li><a href="/agenda/">Agenda</a></li>
+          <li><a href="/actualites/">Actualités</a></li>
+          <li><a href="/bureau/">Le bureau</a></li>
+          <li><a href="/partenaires/">Partenaires</a></li>
+          <li><a href="/academie/">L'Académie</a></li>
+          <li><a href="/documents/">Documents utiles</a></li>
+          <li><a href="/faq/">Questions fréquentes</a></li>
+          {reglages.merch_lien && <li><a href={reglages.merch_lien} target="_blank" rel="noopener">Boutique</a></li>}
+        </ul>
+      </div>
+      <div>
+        <h4>Nous écrire</h4>
+        <ul>
+          <li><a href={`mailto:${reglages.email}`}>{reglages.email}</a></li>
+          <li><a href="/contact/">Formulaire de contact</a></li>
+          <li class="adresse">{reglages.adresse}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bas">
+      <span>© {annee} {reglages.nom} · Association loi 1901</span>
+      <span><a href="/mentions-legales/">Mentions légales</a><a href="/admin/">Espace bureau</a></span>
+    </div>
+  </div>
+</footer>
+<style>
+  .pied { background: var(--bordeaux-950); color: rgba(248,245,239,.66); padding: 88px 0 32px; font-size: .93rem; position: relative; }
+  .pied::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--or), transparent); opacity: .6; }
+  .haut { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; padding-bottom: 48px; border-bottom: 1px solid rgba(198,154,98,.2); }
+  .bandeau { width: min(420px, 100%); height: auto; }
+  .colonnes { display: grid; grid-template-columns: 1.4fr 1fr 1.2fr; gap: 48px; padding: 48px 0; }
+  h4 { color: var(--or); font-family: var(--texte); font-size: .7rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; margin-bottom: 18px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .colonnes > div:nth-child(2) ul { grid-template-columns: 1fr 1fr; column-gap: 24px; }
+  a { color: var(--papier); text-decoration: none; }
+  a:hover { color: var(--or-clair); }
+  .adresse { font-size: .88rem; }
+  .bas { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-top: 1px solid rgba(198,154,98,.2); padding-top: 24px; font-size: .8rem; letter-spacing: .04em; }
+  .bas span:last-child { display: flex; gap: 24px; }
+  @media (max-width: 760px) { .colonnes { grid-template-columns: 1fr; gap: 32px; } }
+</style>

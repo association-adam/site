@@ -1,0 +1,150 @@
+/* ==========================================================================
+   Identité visuelle : bordeaux et or du logo, typographie à empattements.
+   Pour changer une couleur, modifiez seulement les variables ci-dessous.
+   ========================================================================== */
+:root {
+  --bordeaux-950: #1e0508;
+  --bordeaux-900: #2b070c;
+  --bordeaux-800: #3e0c13;
+  --bordeaux: #5e0f17;      /* couleur du disque du logo */
+  --bordeaux-600: #7a1823;
+  --or: #c69a62;            /* or du logo */
+  --or-clair: #dcb682;
+  --or-pale: #f1e4cf;
+  --papier: #f8f5ef;        /* fond de page */
+  --papier-2: #f0eadf;
+  --blanc: #fffdf9;
+  --encre: #221a1b;         /* texte */
+  --gris: #6e6363;
+  --trait: #e3d9c9;
+  --rayon: 3px;
+  --ombre: 0 1px 2px rgba(43, 7, 12, .05), 0 12px 32px -12px rgba(43, 7, 12, .18);
+  --titre: 'Cormorant Garamond', 'Cormorant', Garamond, 'Times New Roman', serif;
+  --texte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --largeur: 1200px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--papier); color: var(--encre);
+  font: 400 16px/1.7 var(--texte); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  font-variant-numeric: lining-nums;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--bordeaux); text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .2s; }
+a:hover { color: var(--bordeaux-600); }
+::selection { background: var(--or-pale); color: var(--bordeaux-900); }
+
+h1, h2, h3, h4 { font-family: var(--titre); font-weight: 600; line-height: 1.08; margin: 0 0 .5em; letter-spacing: -.005em; color: inherit; }
+h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); font-weight: 500; }
+h2 { font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 500; }
+h3 { font-size: 1.45rem; }
+h1 em, h2 em { font-style: italic; color: var(--or); }
+p { margin: 0 0 1em; }
+
+.conteneur { width: 100%; max-width: var(--largeur); margin: 0 auto; padding: 0 24px; }
+.section { padding: clamp(64px, 10vw, 120px) 0; }
+.section--alt { background: var(--papier-2); }
+.section--sombre { background: var(--bordeaux-900); color: var(--papier); }
+
+/* Surtitre : petite capitale espacée précédée d'un filet doré */
+.surtitre {
+  display: inline-flex; align-items: center; gap: 12px; font-size: .72rem; font-weight: 600;
+  letter-spacing: .22em; text-transform: uppercase; color: var(--bordeaux); margin-bottom: 1rem;
+}
+.surtitre::before { content: ''; width: 28px; height: 1px; background: var(--or); }
+.section--sombre .surtitre { color: var(--or-clair); }
+
+.entete-section { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 48px; }
+.entete-section h2 { margin: 0; }
+.intro { color: var(--gris); max-width: 62ch; font-size: 1.06rem; }
+
+/* Boutons */
+.bouton {
+  --c: var(--bordeaux);
+  display: inline-flex; align-items: center; gap: .6em; padding: 1em 1.7em; border-radius: var(--rayon);
+  background: var(--c); color: #fff; text-decoration: none; font-weight: 500; font-size: .82rem;
+  letter-spacing: .12em; text-transform: uppercase; border: 1px solid var(--c); cursor: pointer;
+  transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease);
+}
+.bouton svg { transition: transform .25s var(--ease); }
+.bouton:hover { background: var(--bordeaux-600); border-color: var(--bordeaux-600); color: #fff; }
+.bouton:hover svg { transform: translateX(3px); }
+.bouton--or { --c: var(--or); color: var(--bordeaux-950); }
+.bouton--or:hover { background: var(--or-clair); border-color: var(--or-clair); color: var(--bordeaux-950); }
+.bouton--clair { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+.bouton--clair:hover { background: #fff; color: var(--bordeaux-900); border-color: #fff; }
+.bouton--contour { background: transparent; color: var(--bordeaux); }
+.bouton--contour:hover { background: var(--bordeaux); color: #fff; }
+
+/* Lien avec soulignement animé */
+.lien {
+  display: inline-flex; align-items: center; gap: .5em; font-weight: 500; font-size: .82rem; letter-spacing: .12em;
+  text-transform: uppercase; text-decoration: none; color: var(--bordeaux); padding-bottom: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .35s var(--ease);
+}
+.lien:hover { background-size: 100% 1px; }
+.lien svg { transition: transform .25s var(--ease); }
+.lien:hover svg { transform: translateX(3px); }
+
+/* Grilles et cartes */
+.grille { display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.carte {
+  position: relative; background: var(--blanc); border: 1px solid var(--trait); border-radius: var(--rayon);
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease), border-color .4s var(--ease);
+}
+.carte:has(a.etendu):hover { transform: translateY(-4px); box-shadow: var(--ombre); border-color: var(--or-pale); }
+.carte__corps { padding: 28px; display: flex; flex-direction: column; gap: .5rem; flex: 1; }
+.carte__corps p { margin: 0; color: var(--gris); }
+.carte h3 { margin: 0; }
+.carte a.etendu { color: inherit; text-decoration: none; }
+.carte a.etendu::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.carte:hover a.etendu { color: var(--bordeaux); }
+
+.meta { display: inline-flex; align-items: center; gap: .45em; font-size: .86rem; color: var(--gris); }
+.meta svg { color: var(--or); flex: none; }
+.etiquette { font-size: .68rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--bordeaux); }
+.vide { color: var(--gris); font-style: italic; font-family: var(--titre); font-size: 1.2rem; }
+
+/* Images de cartes : léger zoom au survol */
+.vignette { position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--bordeaux-900); }
+.vignette img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.carte:hover .vignette img { transform: scale(1.04); }
+.vignette--vide { display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, var(--bordeaux) 0%, var(--bordeaux-900) 75%); }
+.vignette--vide img { width: 34%; height: auto; opacity: .55; }
+
+/* Texte long (articles) */
+.prose { max-width: 68ch; font-size: 1.07rem; }
+.prose h2 { font-size: 2rem; margin-top: 1.6em; }
+.prose h3 { margin-top: 1.4em; }
+.prose img { border-radius: var(--rayon); margin: 2em 0; }
+.prose blockquote { margin: 2em 0; padding: .2em 0 .2em 1.4em; border-left: 2px solid var(--or); font-family: var(--titre); font-size: 1.35rem; font-style: italic; color: var(--bordeaux); }
+.prose > p:first-child::first-letter { font-family: var(--titre); float: left; font-size: 3.6em; line-height: .85; padding: .08em .12em 0 0; color: var(--bordeaux); }
+
+/* Filet décoratif avec losange */
+.ornement { display: flex; align-items: center; gap: 14px; color: var(--or); margin: 0 0 28px; }
+.ornement::before, .ornement::after { content: ''; height: 1px; flex: 1; max-width: 80px; background: currentColor; opacity: .6; }
+.ornement span { width: 6px; height: 6px; transform: rotate(45deg); background: currentColor; }
+
+/* Apparition douce au défilement (activée seulement si JavaScript est présent) */
+.js [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--delai, 0ms); }
+.js [data-reveal].visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* Transitions entre les pages (navigateurs compatibles ; sans effet ailleurs) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: .25s var(--ease) both vt-sortie; }
+::view-transition-new(root) { animation: .45s var(--ease) both vt-entree; }
+@keyframes vt-sortie { to { opacity: 0; } }
+@keyframes vt-entree { from { opacity: 0; transform: translateY(8px); } }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lien-evitement { position: absolute; left: 16px; top: -60px; z-index: 100; background: var(--bordeaux); color: #fff; padding: 10px 16px; }
+.lien-evitement:focus { top: 16px; }
+:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }

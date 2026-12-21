@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import BandeauPage from '../../components/BandeauPage.astro';
+import CarteEvenement from '../../components/CarteEvenement.astro';
+import TriEvenements from '../../components/TriEvenements.astro';
+import { evenements, finEvenement, maintenantParis } from '../../lib/utils';
+
+const maintenant = maintenantParis();
+const tous = await evenements();
+const aVenir = tous.filter((e) => finEvenement(e.data) >= maintenant);
+const passes = tous.filter((e) => finEvenement(e.data) < maintenant).reverse();
+---
+<Base titre="Agenda" description="Tous les événements de l'Académie de droit : conférences, concours, soirées, révisions.">
+  <BandeauPage surtitre="Agenda" titre="Les événements de l'Académie" intro="Conférences, concours d'éloquence, soirées, sessions de révision : retrouvez ici tout ce qui arrive." />
+  <section class="section">
+    <div class="conteneur">
+      <div class="entete-section" data-reveal><div><span class="surtitre">Prochainement</span><h2>À <em>venir</em></h2></div></div>
+      <div class="grille" data-a-venir="#passes">
+        {aVenir.map((evt, i) => <CarteEvenement evt={evt} delai={(i % 3) * 100} />)}
+        {aVenir.length === 0 && <p class="vide">Aucun événement à venir pour le moment. Revenez bientôt !</p>}
+      </div>
+    </div>
+  </section>
+  <section class="section section--alt" hidden={passes.length === 0}>
+    <div class="conteneur">
+      <div class="entete-section"><div><span class="surtitre">Archives</span><h2>Événements passés</h2></div></div>
+      <div class="grille" id="passes">
+        {passes.map((evt) => <CarteEvenement evt={evt} />)}
+      </div>
+    </div>
+  </section>
+  <TriEvenements />
+</Base>

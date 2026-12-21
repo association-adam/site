@@ -1,0 +1,392 @@
+# Configuration de l'espace d'administration (Decap CMS) : https://decapcms.org/docs/
+# Chaque « collection » ci-dessous correspond à une rubrique du site.
+# Les noms de champs (name) doivent rester identiques à ceux de src/content.config.ts.
+
+locale: fr
+
+backend:
+  # Connexion par e-mail + mot de passe (Netlify Identity + Git Gateway) :
+  # les membres du bureau n'ont besoin d'aucun compte GitHub.
+  name: git-gateway
+  branch: main
+  commit_messages:
+    create: "Ajout : {{collection}} « {{slug}} »"
+    update: "Modification : {{collection}} « {{slug}} »"
+    delete: "Suppression : {{collection}} « {{slug}} »"
+    uploadMedia: "Ajout du fichier {{path}}"
+    deleteMedia: "Suppression du fichier {{path}}"
+
+# Pour tester l'admin sur votre ordinateur : `npm run cms` puis `npm run dev`, et ouvrir /admin/.
+local_backend: true
+
+site_url: https://academie-droit.netlify.app
+display_url: https://academie-droit.netlify.app
+logo_url: /images/logo-192.png
+
+media_folder: public/uploads
+public_folder: /uploads
+
+collections:
+  - name: evenements
+    label: Agenda (événements)
+    label_singular: événement
+    description: "Les événements apparaissent automatiquement dans « À venir » puis dans « Passés » une fois terminés."
+    folder: src/content/evenements
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    identifier_field: titre
+    summary: "{{debut | date('DD/MM/YYYY')}} · {{titre}}"
+    sortable_fields: [debut, titre]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - { name: debut, label: "Début (date et heure)", widget: datetime, format: "YYYY-MM-DDTHH:mm", date_format: "DD/MM/YYYY", time_format: "HH:mm", picker_utc: false }
+      - { name: fin, label: "Fin", widget: datetime, format: "YYYY-MM-DDTHH:mm", date_format: "DD/MM/YYYY", time_format: "HH:mm", required: false, default: "", hint: "Laissez vide si l'heure de fin est inconnue." }
+      - { name: lieu, label: Lieu, widget: string }
+      - name: categorie
+        label: Catégorie
+        widget: select
+        options: [Conférence, Concours, Soirée, Académique, Sortie, Sport, Autre]
+        default: Autre
+      - { name: resume, label: "Résumé (1 à 2 phrases, affiché sur les cartes)", widget: text }
+      - { name: image, label: "Image", widget: image, required: false, default: "" }
+      - { name: lien_inscription, label: "Lien d'inscription ou billetterie", widget: string, required: false, default: "" }
+      - { name: brouillon, label: "Brouillon (masqué du site)", widget: boolean, default: false }
+      - { name: body, label: Description détaillée, widget: markdown }
+
+  - name: actualites
+    label: Actualités
+    label_singular: actualité
+    folder: src/content/actualites
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    identifier_field: titre
+    summary: "{{date | date('DD/MM/YYYY')}} · {{titre}}"
+    sortable_fields: [date, titre]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - { name: date, label: Date de publication, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
+      - { name: resume, label: "Résumé (1 à 2 phrases)", widget: text }
+      - { name: image, label: "Image de couverture", widget: image, required: false, default: "" }
+      - { name: brouillon, label: "Brouillon (masqué du site)", widget: boolean, default: false }
+      - { name: body, label: Article, widget: markdown }
+
+  - name: membres
+    label: Bureau (membres)
+    label_singular: membre
+    description: "Chaque année, modifiez ou supprimez les fiches de l'ancien bureau et ajoutez les nouveaux membres."
+    folder: src/content/membres
+    create: true
+    slug: "{{slug}}"
+    identifier_field: nom
+    summary: "{{pole}} · {{role}} · {{nom}}"
+    sortable_fields: [ordre, nom, pole]
+    fields:
+      - { name: nom, label: Prénom et nom, widget: string }
+      - { name: role, label: "Rôle (ex. Président·e, Trésorier·ère)", widget: string }
+      - { name: pole, label: Pôle, widget: relation, collection: poles, search_fields: [nom], value_field: nom, display_fields: [nom] }
+      - { name: photo, label: "Photo (carrée de préférence)", widget: image, required: false, default: "", hint: "Uniquement avec l'accord de la personne." }
+      - { name: promo, label: "Promotion (ex. M1 Droit des affaires)", widget: string, required: false, default: "" }
+      - { name: ordre, label: "Ordre d'affichage (1 = en premier)", widget: number, value_type: int, default: 10 }
+
+  - name: poles
+    label: Pôles
+    label_singular: pôle
+    folder: src/content/poles
+    create: true
+    slug: "{{slug}}"
+    identifier_field: nom
+    sortable_fields: [ordre, nom]
+    fields:
+      - { name: nom, label: Nom du pôle, widget: string }
+      - { name: description, label: Description, widget: text }
+      - { name: ordre, label: "Ordre d'affichage (1 = en premier)", widget: number, value_type: int, default: 10 }
+
+  - name: partenaires
+    label: Partenaires
+    label_singular: partenaire
+    folder: src/content/partenaires
+    create: true
+    slug: "{{slug}}"
+    identifier_field: nom
+    sortable_fields: [ordre, nom]
+    fields:
+      - { name: nom, label: Nom, widget: string }
+      - { name: logo, label: "Logo (PNG ou SVG, fond transparent de préférence)", widget: image, required: false, default: "" }
+      - { name: site, label: "Site internet", widget: string, required: false, default: "" }
+      - { name: avantage, label: "Avantage pour les adhérents", widget: string, required: false, default: "" }
+      - name: niveau
+        label: Type de partenariat
+        widget: select
+        options: [Partenaire principal, Partenaire, Partenaire institutionnel, Soutien]
+        default: Partenaire
+      - { name: ordre, label: "Ordre d'affichage (1 = en premier)", widget: number, value_type: int, default: 10 }
+
+  - name: documents
+    label: Documents utiles
+    label_singular: document
+    description: "Tout ce qui est publié ici est public. Les documents internes restent sur le Drive de l'association (voir la case « accès réservé »)."
+    folder: src/content/documents
+    create: true
+    slug: "{{slug}}"
+    identifier_field: titre
+    summary: "{{categorie}} · {{titre}}"
+    sortable_fields: [date, titre, categorie]
+    fields:
+      - { name: titre, label: Titre, widget: string }
+      - name: categorie
+        label: Catégorie
+        widget: select
+        options: [Méthodologie, Guides, Statuts et règlement, Procès-verbaux, Annales, Autre]
+        default: Autre
+      - { name: fichier, label: "Fichier à télécharger", widget: file, required: false, default: "", media_folder: /public/uploads/documents, public_folder: /uploads/documents }
+      - { name: lien, label: "…ou lien externe", widget: string, required: false, default: "", hint: "Remplissez le fichier OU le lien. ⚠️ Tout fichier déposé ici est visible par n'importe qui sur internet." }
+      - { name: restreint, label: "Document à accès réservé", widget: boolean, default: false, hint: "Pour un document interne (PV avec des noms…) : ne le déposez PAS ici. Rangez-le sur le Drive de l'association en accès « Limité », collez ce lien dans « lien externe » et cochez cette case. Ne mettez jamais sur le site de lien vers une liste de membres ou de cotisants." }
+      - { name: description, label: "Description", widget: text, required: false, default: "" }
+      - { name: date, label: Date de mise en ligne, widget: datetime, format: "YYYY-MM-DD", date_format: "DD/MM/YYYY", time_format: false }
+      - { name: body, label: "Texte consultable en ligne", widget: markdown, required: false, default: "", hint: "Facultatif. Si vous écrivez ici (ex. une fiche méthodo), le document devient lisible directement sur le site, sans téléchargement." }
+
+  - name: faq
+    label: Questions fréquentes
+    label_singular: question
+    folder: src/content/faq
+    create: true
+    slug: "{{slug}}"
+    identifier_field: question
+    summary: "{{categorie}} · {{question}}"
+    sortable_fields: [categorie, ordre]
+    fields:
+      - { name: question, label: Question, widget: string }
+      - name: categorie
+        label: Thème
+        widget: select
+        options: [Adhésion, Événements, Vie de l'association, Études, Général]
+        default: Général
+      - { name: ordre, label: "Ordre dans le thème (1 = en premier)", widget: number, value_type: int, default: 10 }
+      - { name: body, label: Réponse, widget: markdown }
+
+  # ---------------- Pages libres : une rubrique par modèle, toutes rangées dans le même dossier ----------------
+  - name: page_article
+    label: "Page libre · Article"
+    label_singular: "page « Article »"
+    description: "Un texte mis en forme (titres, listes, liens, images), avec une image en tête. Idéal pour une présentation, un règlement, un compte rendu. Pour un autre modèle, choisissez une autre rubrique « Page libre »."
+    folder: src/content/pages-libres
+    filter: { field: modele, value: article }
+    create: true
+    slug: "{{slug}}"
+    identifier_field: titre
+    summary: "{{titre}} — {{publiee | ternary('en ligne', 'brouillon')}}"
+    sortable_fields: [titre, ordre]
+    fields:
+      - { name: modele, widget: hidden, default: article }
+      - { name: titre, label: "Titre de la page", widget: string }
+      - { name: intro, label: "Phrase d'introduction (sous le titre)", widget: text, required: false, default: "" }
+      - { name: publiee, label: "Publier sur le site", widget: boolean, default: false, hint: "Laissez décoché pendant que vous préparez la page : elle reste invisible. Cochez puis cliquez sur « Publier » pour la mettre en ligne." }
+      - name: menu
+        label: "Où la montrer dans le menu ?"
+        widget: select
+        options: ["Aucun", "L'Académie", "Ressources", "Menu principal"]
+        default: "Aucun"
+        hint: "« Aucun » : la page existe mais n'apparaît pas dans le menu (utile pour une page partagée par lien)."
+      - { name: ordre, label: "Ordre dans le menu (1 = en premier)", widget: number, value_type: int, default: 10 }
+      - { name: image, label: "Image en tête de page", widget: image, required: false, default: "" }
+      - { name: body, label: "Texte de la page", widget: markdown }
+
+  - name: page_presentation
+    label: "Page libre · Présentation avec photos"
+    label_singular: "page « Présentation avec photos »"
+    description: "Des blocs « texte + photo » qui alternent à gauche et à droite. Idéal pour présenter un projet, un pôle, l'histoire de l'association. Pour un autre modèle, choisissez une autre rubrique « Page libre »."
+    folder: src/content/pages-libres
+    filter: { field: modele, value: presentation }
+    create: true
+    slug: "{{slug}}"
+    identifier_field: titre
+    summary: "{{titre}} — {{publiee | ternary('en ligne', 'brouillon')}}"
+    sortable_fields: [titre, ordre]
+    fields:
+      - { name: modele, widget: hidden, default: presentation }
+      - { name: titre, label: "Titre de la page", widget: string }
+      - { name: intro, label: "Phrase d'introduction (sous le titre)", widget: text, required: false, default: "" }
+      - { name: publiee, label: "Publier sur le site", widget: boolean, default: false, hint: "Laissez décoché pendant que vous préparez la page : elle reste invisible. Cochez puis cliquez sur « Publier » pour la mettre en ligne." }
+      - name: menu
+        label: "Où la montrer dans le menu ?"
+        widget: select
+        options: ["Aucun", "L'Académie", "Ressources", "Menu principal"]
+        default: "Aucun"
+        hint: "« Aucun » : la page existe mais n'apparaît pas dans le menu (utile pour une page partagée par lien)."
+      - { name: ordre, label: "Ordre dans le menu (1 = en premier)", widget: number, value_type: int, default: 10 }
+      - { name: image, label: "Photo de fond du bandeau", widget: image, required: false, default: "" }
+      - { name: body, label: "Texte d'introduction ", widget: markdown, required: false, default: "" }
+      - name: sections
+        label: Blocs
+        label_singular: bloc
+        widget: list
+        collapsed: false
+        summary: "{{fields.titre}}"
+        fields:
+          - { name: titre, label: Titre du bloc, widget: string, required: false, default: "" }
+          - { name: texte, label: "Texte (une ligne vide = nouveau paragraphe)", widget: text, required: false, default: "" }
+          - { name: image, label: Photo, widget: image, required: false, default: "" }
+          - { name: legende, label: Légende de la photo, widget: string, required: false, default: "" }
+
+  - name: page_cartes
+    label: "Page libre · Cartes"
+    label_singular: "page « Cartes »"
+    description: "Une grille de cartes avec image, texte et lien. Idéal pour lister des projets, des offres, des concours, des ressources. Pour un autre modèle, choisissez une autre rubrique « Page libre »."
+    folder: src/content/pages-libres
+    filter: { field: modele, value: cartes }
+    create: true
+    slug: "{{slug}}"
+    identifier_field: titre
+    summary: "{{titre}} — {{publiee | ternary('en ligne', 'brouillon')}}"
+    sortable_fields: [titre, ordre]
+    fields:
+      - { name: modele, widget: hidden, default: cartes }
+      - { name: titre, label: "Titre de la page", widget: string }
+      - { name: intro, label: "Phrase d'introduction (sous le titre)", widget: text, required: false, default: "" }
+      - { name: publiee, label: "Publier sur le site", widget: boolean, default: false, hint: "Laissez décoché pendant que vous préparez la page : elle reste invisible. Cochez puis cliquez sur « Publier » pour la mettre en ligne." }
+      - name: menu
+        label: "Où la montrer dans le menu ?"
+        widget: select
+        options: ["Aucun", "L'Académie", "Ressources", "Menu principal"]
+        default: "Aucun"
+        hint: "« Aucun » : la page existe mais n'apparaît pas dans le menu (utile pour une page partagée par lien)."
+      - { name: ordre, label: "Ordre dans le menu (1 = en premier)", widget: number, value_type: int, default: 10 }
+      - { name: body, label: "Texte d'introduction ", widget: markdown, required: false, default: "" }
+      - name: cartes
+        label: Cartes
+        label_singular: carte
+        widget: list
+        collapsed: false
+        summary: "{{fields.titre}}"
+        fields:
+          - { name: titre, label: Titre, widget: string }
+          - { name: texte, label: Texte, widget: text, required: false, default: "" }
+          - { name: image, label: Image, widget: image, required: false, default: "" }
+          - { name: lien, label: "Lien ", widget: string, required: false, default: "", hint: "Adresse d'un site (https://…) ou d'une page du site (ex. /agenda/)." }
+
+  - name: page_galerie
+    label: "Page libre · Galerie photos"
+    label_singular: "page « Galerie photos »"
+    description: "Un carrousel et une mosaïque de photos. Idéal pour un album de soirée, de gala ou de week-end. Pour un autre modèle, choisissez une autre rubrique « Page libre »."
+    folder: src/content/pages-libres
+    filter: { field: modele, value: galerie }
+    create: true
+    slug: "{{slug}}"
+    identifier_field: titre
+    summary: "{{titre}} — {{publiee | ternary('en ligne', 'brouillon')}}"
+    sortable_fields: [titre, ordre]
+    fields:
+      - { name: modele, widget: hidden, default: galerie }
+      - { name: titre, label: "Titre de la page", widget: string }
+      - { name: intro, label: "Phrase d'introduction (sous le titre)", widget: text, required: false, default: "" }
+      - { name: publiee, label: "Publier sur le site", widget: boolean, default: false, hint: "Laissez décoché pendant que vous préparez la page : elle reste invisible. Cochez puis cliquez sur « Publier » pour la mettre en ligne." }
+      - name: menu
+        label: "Où la montrer dans le menu ?"
+        widget: select
+        options: ["Aucun", "L'Académie", "Ressources", "Menu principal"]
+        default: "Aucun"
+        hint: "« Aucun » : la page existe mais n'apparaît pas dans le menu (utile pour une page partagée par lien)."
+      - { name: ordre, label: "Ordre dans le menu (1 = en premier)", widget: number, value_type: int, default: 10 }
+      - { name: body, label: "Texte d'introduction ", widget: markdown, required: false, default: "" }
+      - name: photos
+        label: Photos
+        label_singular: photo
+        widget: list
+        collapsed: false
+        summary: "{{fields.legende}}"
+        fields:
+          - { name: image, label: Photo, widget: image }
+          - { name: legende, label: Légende, widget: string, required: false, default: "" }
+
+  - name: page_evenement
+    label: "Page libre · Événement / campagne"
+    label_singular: "page « Événement / campagne »"
+    description: "Une grande page pour un temps fort : date, lieu, texte et un gros bouton (inscription, vote, billetterie, adhésion). Pour un autre modèle, choisissez une autre rubrique « Page libre »."
+    folder: src/content/pages-libres
+    filter: { field: modele, value: evenement }
+    create: true
+    slug: "{{slug}}"
+    identifier_field: titre
+    summary: "{{titre}} — {{publiee | ternary('en ligne', 'brouillon')}}"
+    sortable_fields: [titre, ordre]
+    fields:
+      - { name: modele, widget: hidden, default: evenement }
+      - { name: titre, label: "Titre de la page", widget: string }
+      - { name: intro, label: "Phrase d'introduction (sous le titre)", widget: text, required: false, default: "" }
+      - { name: publiee, label: "Publier sur le site", widget: boolean, default: false, hint: "Laissez décoché pendant que vous préparez la page : elle reste invisible. Cochez puis cliquez sur « Publier » pour la mettre en ligne." }
+      - name: menu
+        label: "Où la montrer dans le menu ?"
+        widget: select
+        options: ["Aucun", "L'Académie", "Ressources", "Menu principal"]
+        default: "Aucun"
+        hint: "« Aucun » : la page existe mais n'apparaît pas dans le menu (utile pour une page partagée par lien)."
+      - { name: ordre, label: "Ordre dans le menu (1 = en premier)", widget: number, value_type: int, default: 10 }
+      - { name: image, label: "Photo de fond du bandeau", widget: image, required: false, default: "" }
+      - { name: date, label: "Date et heure ", widget: datetime, format: "YYYY-MM-DDTHH:mm", date_format: "DD/MM/YYYY", time_format: "HH:mm", required: false, default: "" }
+      - { name: lieu, label: "Lieu ", widget: string, required: false, default: "" }
+      - { name: bouton_texte, label: "Texte du bouton", widget: string, required: false, default: "S'inscrire" }
+      - { name: bouton_lien, label: "Lien du bouton", widget: string, required: false, default: "" }
+      - { name: body, label: "Texte de la page", widget: markdown }
+
+  - name: pages
+    label: Pages
+    editor: { preview: false }
+    files:
+      - name: academie
+        label: "Page « L'Académie »"
+        file: src/content/pages/academie.md
+        fields:
+          - { name: titre, label: Titre, widget: string }
+          - { name: intro, label: "Phrase d'introduction", widget: text, required: false, default: "" }
+          - { name: image, label: "Photo", widget: image, required: false, default: "" }
+          - { name: body, label: "Texte de la page", widget: markdown }
+
+  - name: reglages
+    label: Réglages du site
+    editor: { preview: false }
+    files:
+      - name: general
+        label: Informations générales
+        file: src/data/reglages.json
+        fields:
+          - { name: nom, label: Nom de l'association, widget: string }
+          - { name: sigle, label: Sigle, widget: string }
+          - { name: sous_titre, label: Sous-titre, widget: string }
+          - { name: accroche, label: "Phrase d'accroche (page d'accueil)", widget: text }
+          - { name: presentation, label: "Présentation (« Qui sommes-nous ? »)", widget: text }
+          - { name: photo_accueil, label: "Grande photo de la page d'accueil (format paysage)", widget: image }
+          - name: chiffres
+            label: Chiffres clés (affichés sur la photo d'accueil)
+            label_singular: chiffre
+            widget: list
+            max: 4
+            summary: "{{valeur}}{{suffixe}} {{libelle}}"
+            fields:
+              - { name: valeur, label: Nombre, widget: number, value_type: int }
+              - { name: suffixe, label: "Signe après le nombre (ex. +)", widget: string, required: false, default: "" }
+              - { name: libelle, label: "Texte (ex. adhérents)", widget: string }
+          - { name: photo_bureau, label: "Photo de groupe du bureau (page « Le bureau »)", widget: image, required: false, default: "" }
+          - { name: legende_photo_bureau, label: "Légende de la photo de groupe", widget: string, required: false, default: "" }
+          - name: galerie
+            label: "Galerie photos de l'accueil (s'affiche à partir de 2 photos)"
+            label_singular: photo
+            widget: list
+            summary: "{{legende}}"
+            fields:
+              - { name: image, label: Photo, widget: image }
+              - { name: legende, label: Légende, widget: string, required: false, default: "" }
+          - { name: email, label: E-mail de contact, widget: string }
+          - { name: adresse, label: Adresse, widget: string }
+          - { name: adhesion_lien, label: "Lien d'adhésion (HelloAsso, etc.)", widget: string, required: false, default: "" }
+          - { name: merch_lien, label: "Lien de la boutique HelloAsso (merch)", widget: string, required: false, default: "", hint: "Dès que ce lien est rempli, un bouton « Boutique » apparaît dans le menu et une section sur l'accueil." }
+          - { name: merch_texte, label: "Texte de présentation de la boutique", widget: text, required: false, default: "" }
+          - name: reseaux
+            label: Réseaux sociaux
+            label_singular: réseau
+            widget: list
+            fields:
+              - name: nom
+                label: Réseau
+                widget: select
+                options: [Instagram, LinkedIn, Facebook, TikTok, X, YouTube, Discord, Autre]
+              - { name: url, label: Lien, widget: string }

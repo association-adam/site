@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import BandeauPage from '../components/BandeauPage.astro';
+import reglages from '../data/reglages.json';
+---
+<Base titre="Mentions légales">
+  <BandeauPage titre="Mentions légales" />
+  <section class="section">
+    <div class="conteneur prose">
+      <h2>Éditeur du site</h2>
+      <p>{reglages.nom}, association régie par la loi du 1er juillet 1901.<br />Siège : {reglages.adresse}<br />Contact : <a href={`mailto:${reglages.email}`}>{reglages.email}</a></p>
+      <p>Directeur ou directrice de la publication : le ou la présidente de l'association en exercice.</p>
+      <h2>Hébergement</h2>
+      <p>Netlify, Inc., 512 2nd Street, Suite 200, San Francisco, CA 94107, États-Unis.</p>
+      <h2>Données personnelles</h2>
+      <p>Les informations envoyées via le formulaire de contact servent uniquement à vous répondre et ne sont pas transmises à des tiers. Vous pouvez demander leur suppression en écrivant à l'adresse ci-dessus.</p>
+      <p>Ce site n'utilise pas de cookies de suivi.</p>
+      <h2>Crédits</h2>
+      <p>Photos : © {reglages.nom}, sauf mention contraire.</p>
+    </div>
+  </section>
+</Base>

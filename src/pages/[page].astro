@@ -1,0 +1,151 @@
+---
+// Pages libres créées par le bureau. Le modèle choisi dans l'admin décide de la mise en page.
+import { render } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import CalendarDays from '@lucide/astro/icons/calendar-days';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Base from '../layouts/Base.astro';
+import BandeauPage from '../components/BandeauPage.astro';
+import Carrousel from '../components/Carrousel.astro';
+import { pagesPubliees, adresse, paragraphes } from '../lib/pagesLibres';
+import { dateLongue, heure } from '../lib/utils';
+
+export async function getStaticPaths() {
+  const pages = await pagesPubliees();
+  return pages.map((page) => ({ params: { page: adresse(page.id).slice(1, -1) }, props: { page } }));
+}
+const { page } = Astro.props;
+const d = page.data;
+const { Content } = await render(page);
+const aDuTexte = !!page.body?.trim();
+const externe = (l?: string) => !!l && /^https?:/.test(l);
+const surtitres: Record<string, string> = { article: "L'Académie", presentation: "L'Académie", cartes: "L'Académie", galerie: 'En images', evenement: 'Événement' };
+---
+<Base titre={d.titre} description={d.intro} image={d.image}>
+  <BandeauPage surtitre={surtitres[d.modele]} titre={d.titre} intro={d.intro} image={d.modele === 'evenement' || d.modele === 'presentation' ? d.image : undefined}>
+    {d.modele === 'evenement' && (d.date || d.lieu) && (
+      <ul class="infos-evt">
+        {d.date && <li><CalendarDays size={18} strokeWidth={1.4} /><span class="cap">{dateLongue(d.date)}</span>{d.date.getUTCHours() + d.date.getUTCMinutes() > 0 && `, ${heure(d.date)}`}</li>}
+        {d.lieu && <li><MapPin size={18} strokeWidth={1.4} />{d.lieu}</li>}
+      </ul>
+    )}
+    {d.modele === 'evenement' && d.bouton_lien && (
+      <p class="cta-haut"><a class="bouton bouton--or" href={d.bouton_lien} target={externe(d.bouton_lien) ? '_blank' : undefined} rel="noopener">{d.bouton_texte || "S'inscrire"} <ArrowRight size={16} strokeWidth={1.6} /></a></p>
+    )}
+  </BandeauPage>
+
+  {/* ---------- Modèle « Article » : une image et un texte mis en forme ---------- */}
+  {d.modele === 'article' && (
+    <section class="section">
+      <div class="conteneur">
+        <article class="prose" data-reveal>
+          {d.image && <img src={d.image} alt="" />}
+          <Content />
+        </article>
+      </div>
+    </section>
+  )}
+
+  {/* ---------- Modèle « Présentation » : blocs texte + photo en alternance ---------- */}
+  {d.modele === 'presentation' && (
+    <>
+      {aDuTexte && <section class="section"><div class="conteneur"><div class="prose" data-reveal><Content /></div></div></section>}
+      {d.sections.map((s, i) => (
+        <section class:list={['section', { 'section--alt': i % 2 === (aDuTexte ? 0 : 1) }]}>
+          <div class:list={['conteneur', 'bloc', { 'bloc--inverse': i % 2 === 1, 'bloc--sans-image': !s.image }]}>
+            <div data-reveal>
+              <span class="numero">{String(i + 1).padStart(2, '0')}</span>
+              {s.titre && <h2>{s.titre}</h2>}
+              {paragraphes(s.texte).map((p) => <p class="texte">{p}</p>)}
+            </div>
+            {s.image && (
+              <figure data-reveal style="--delai:120ms">
+                <img src={s.image} alt={s.legende ?? ''} loading="lazy" />
+                {s.legende && <figcaption>{s.legende}</figcaption>}
+              </figure>
+            )}
+          </div>
+        </section>
+      ))}
+    </>
+  )}
+
+  {/* ---------- Modèle « Cartes » : une grille de cartes (projets, pôles, offres…) ---------- */}
+  {d.modele === 'cartes' && (
+    <section class="section">
+      <div class="conteneur">
+        {aDuTexte && <div class="prose chapo" data-reveal><Content /></div>}
+        <div class="grille">
+          {d.cartes.map((c, i) => (
+            <article class="carte" data-reveal style={`--delai:${(i % 3) * 100}ms`}>
+              {c.image && <div class="vignette"><img src={c.image} alt="" loading="lazy" /></div>}
+              <div class="carte__corps">
+                <h3>{c.lien ? <a class="etendu" href={c.lien} target={externe(c.lien) ? '_blank' : undefined} rel="noopener">{c.titre}</a> : c.titre}</h3>
+                {paragraphes(c.texte).map((p) => <p>{p}</p>)}
+                {c.lien && <span class="suite">En savoir plus {externe(c.lien) ? <ArrowUpRight size={14} strokeWidth={1.6} /> : <ArrowRight size={14} strokeWidth={1.6} />}</span>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {/* ---------- Modèle « Galerie » : carrousel puis mosaïque de photos ---------- */}
+  {d.modele === 'galerie' && (
+    <section class="section">
+      <div class="conteneur">
+        {aDuTexte && <div class="prose chapo" data-reveal><Content /></div>}
+        {d.photos.length >= 2 && <div data-reveal><Carrousel photos={d.photos} /></div>}
+        <ul class="mosaique">
+          {d.photos.map((p, i) => (
+            <li data-reveal style={`--delai:${(i % 4) * 80}ms`}>
+              <a href={p.image} target="_blank" rel="noopener"><img src={p.image} alt={p.legende ?? ''} loading="lazy" /></a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {/* ---------- Modèle « Événement / campagne » : texte + bouton d'action ---------- */}
+  {d.modele === 'evenement' && (
+    <section class="section">
+      <div class="conteneur">
+        <article class="prose" data-reveal><Content /></article>
+        {d.bouton_lien && (
+          <div class="cta" data-reveal>
+            <div class="ornement" aria-hidden="true"><span></span></div>
+            <a class="bouton" href={d.bouton_lien} target={externe(d.bouton_lien) ? '_blank' : undefined} rel="noopener">{d.bouton_texte || "S'inscrire"} <ArrowRight size={16} strokeWidth={1.6} /></a>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .infos-evt { list-style: none; padding: 0; margin: 1.6rem 0 0; display: flex; flex-wrap: wrap; gap: 12px 32px; color: var(--or-clair); font-family: var(--titre); font-size: 1.3rem; }
+  .infos-evt li { display: flex; align-items: center; gap: 10px; }
+  .cap { display: inline-block; }
+  .cap::first-letter { text-transform: uppercase; }
+  .cta-haut { margin-top: 2rem !important; }
+  .chapo { margin-bottom: 48px; }
+  .bloc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .bloc--inverse figure { order: -1; }
+  .bloc--sans-image { grid-template-columns: minmax(0, 68ch); }
+  .numero { display: block; font-family: var(--titre); color: var(--or); letter-spacing: .1em; margin-bottom: .6rem; }
+  .texte { color: var(--gris); font-size: 1.06rem; }
+  figure { margin: 0; }
+  figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rayon); }
+  figcaption { margin-top: 10px; font-family: var(--titre); font-style: italic; color: var(--gris); }
+  @media (max-width: 860px) { .bloc { grid-template-columns: 1fr; } .bloc--inverse figure { order: 0; } }
+  .suite { display: inline-flex; align-items: center; gap: .5em; margin-top: auto; padding-top: 14px; font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: var(--bordeaux); font-weight: 500; }
+  .mosaique { list-style: none; padding: 0; margin: 48px 0 0; columns: 3 260px; column-gap: 16px; }
+  .mosaique li { break-inside: avoid; margin-bottom: 16px; overflow: hidden; border-radius: var(--rayon); }
+  .mosaique img { width: 100%; height: auto; transition: transform .8s var(--ease); }
+  .mosaique a:hover img { transform: scale(1.03); }
+  .cta { text-align: center; margin-top: 56px; }
+  .cta .ornement { justify-content: center; }
+</style>

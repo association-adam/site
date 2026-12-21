@@ -1,0 +1,161 @@
+---
+import reglages from '../data/reglages.json';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import { pagesDuMenu } from '../lib/pagesLibres';
+interface Props { transparent?: boolean }
+const [libresAcademie, libresRessources, libresPrincipal] = await Promise.all(
+  ["L'Académie", 'Ressources', 'Menu principal'].map((e) => pagesDuMenu(e)),
+);
+
+type Lien = { href: string; label: string };
+const menu: (Lien | { label: string; sous: Lien[] })[] = [
+  { label: "L'Académie", sous: [
+    { href: '/academie/', label: 'Présentation' },
+    { href: '/bureau/', label: 'Le bureau' },
+    { href: '/partenaires/', label: 'Partenaires' },
+    ...libresAcademie,
+  ] },
+  { href: '/agenda/', label: 'Agenda' },
+  { href: '/actualites/', label: 'Actualités' },
+  { label: 'Ressources', sous: [
+    { href: '/documents/', label: 'Documents utiles' },
+    { href: '/faq/', label: 'Questions fréquentes' },
+    ...libresRessources,
+  ] },
+  ...libresPrincipal,
+  { href: '/contact/', label: 'Contact' },
+];
+const chemin = Astro.url.pathname;
+const actif = (h: string) => chemin.startsWith(h);
+---
+<header class="entete" data-entete>
+  <div class="conteneur barre">
+    <a href="/" class="marque" aria-label={`${reglages.nom}, accueil`}>
+      <img src="/images/logo-192.webp" alt="" width="52" height="52" />
+      <span><strong>{reglages.nom}</strong><small>Aix-Marseille</small></span>
+    </a>
+    <button class="burger" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu">
+      <span></span><span></span>
+    </button>
+    <nav id="menu" aria-label="Navigation principale">
+      <ul>
+        {menu.map((m, i) => 'sous' in m ? (
+          <li class="groupe" style={`--i:${i}`}>
+            <button type="button" class:list={['parent', { actif: m.sous.some((l) => actif(l.href)) }]} aria-expanded="false">{m.label}<ChevronDown size={14} strokeWidth={1.6} /></button>
+            <ul class="sous">
+              {m.sous.map((l) => <li><a href={l.href} aria-current={actif(l.href) ? 'page' : undefined}>{l.label}</a></li>)}
+            </ul>
+          </li>
+        ) : (
+          <li style={`--i:${i}`}><a href={m.href} aria-current={actif(m.href) ? 'page' : undefined}>{m.label}</a></li>
+        ))}
+        {reglages.merch_lien && (
+          <li class="boutique" style={`--i:${menu.length}`}><a href={reglages.merch_lien} target="_blank" rel="noopener"><ShoppingBag size={15} strokeWidth={1.6} /> Boutique</a></li>
+        )}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const entete = document.querySelector<HTMLElement>('[data-entete]')!;
+  const bouton = entete.querySelector<HTMLButtonElement>('.burger')!;
+  const majDefile = () => entete.classList.toggle('defile', window.scrollY > 40);
+  majDefile();
+  window.addEventListener('scroll', majDefile, { passive: true });
+  // Sous-menus : ouverture au clic (et au survol sur ordinateur, via le CSS).
+  entete.querySelectorAll<HTMLButtonElement>('.parent').forEach((p) => p.addEventListener('click', () => {
+    const ouvert = p.getAttribute('aria-expanded') === 'true';
+    entete.querySelectorAll('.parent').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+    p.setAttribute('aria-expanded', String(!ouvert));
+  }));
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest('.groupe')) entete.querySelectorAll('.parent').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+  });
+  bouton.addEventListener('click', () => {
+    const ouvert = bouton.getAttribute('aria-expanded') === 'true';
+    bouton.setAttribute('aria-expanded', String(!ouvert));
+    bouton.setAttribute('aria-label', ouvert ? 'Ouvrir le menu' : 'Fermer le menu');
+    entete.classList.toggle('ouvert', !ouvert);
+    document.body.style.overflow = ouvert ? '' : 'hidden';
+  });
+</script>
+
+<style>
+  .entete {
+    position: fixed; inset: 0 0 auto; z-index: 50; color: #fff; view-transition-name: entete;
+    transition: background .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease);
+  }
+  .entete.defile { background: rgba(248,245,239,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: var(--encre); box-shadow: 0 1px 0 var(--trait); }
+  .barre { display: flex; align-items: center; justify-content: space-between; height: 92px; gap: 24px; transition: height .35s var(--ease); }
+  .defile .barre { height: 72px; }
+  .marque { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; position: relative; z-index: 2; }
+  .marque img { width: 52px; height: 52px; transition: width .35s var(--ease), height .35s var(--ease); filter: drop-shadow(0 2px 6px rgba(0,0,0,.25)); }
+  .defile .marque img { width: 44px; height: 44px; filter: none; }
+  .marque span { display: flex; flex-direction: column; line-height: 1.1; }
+  .marque strong { font-family: var(--titre); font-size: 1.4rem; font-weight: 600; letter-spacing: .01em; }
+  .marque small { font-size: .66rem; letter-spacing: .28em; text-transform: uppercase; opacity: .75; margin-top: 3px; }
+  .marque:hover { color: inherit; }
+
+  nav ul { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
+  nav a {
+    position: relative; display: block; padding: .6em .85em; text-decoration: none; color: inherit;
+    font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+  }
+  nav a::after { content: ''; position: absolute; left: .85em; right: .85em; bottom: .3em; height: 1px; background: var(--or); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+  nav a:hover { color: inherit; }
+  nav a:hover::after, nav a[aria-current='page']::after { transform: scaleX(1); }
+
+
+  .parent { display: flex; align-items: center; gap: 4px; padding: .6em .85em; background: none; border: 0; cursor: pointer; color: inherit; font: inherit; font-size: .78rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; position: relative; }
+  .parent :global(svg) { transition: transform .3s var(--ease); opacity: .7; }
+  .parent::after { content: ''; position: absolute; left: .85em; right: 1.9em; bottom: .3em; height: 1px; background: var(--or); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease); }
+  .parent.actif::after, .groupe:hover .parent::after { transform: scaleX(1); }
+  .groupe { position: relative; }
+  nav .sous { display: block; }
+  .sous { list-style: none; position: absolute; top: 100%; left: 0; min-width: 230px; margin: 0; padding: 10px 0; background: var(--blanc); color: var(--encre); border: 1px solid var(--trait); border-top: 2px solid var(--or); box-shadow: var(--ombre); opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .25s var(--ease), transform .25s var(--ease), visibility .25s; }
+  .groupe:hover .sous, .groupe:focus-within .sous, .parent[aria-expanded='true'] + .sous { opacity: 1; visibility: visible; transform: none; }
+  .groupe:hover .parent :global(svg), .parent[aria-expanded='true'] :global(svg) { transform: rotate(180deg); }
+  .sous a { padding: .7em 1.3em; text-transform: none; letter-spacing: .01em; font-size: .95rem; }
+  .sous a::after { display: none; }
+  .sous a:hover, .sous a[aria-current='page'] { color: var(--bordeaux); background: var(--papier); }
+  .boutique { margin-left: 8px; }
+  .boutique a { display: flex; align-items: center; gap: 8px; border: 1px solid var(--or); color: var(--or-clair); }
+  .defile .boutique a { color: var(--bordeaux); }
+  .boutique a:hover { background: var(--or); color: var(--bordeaux-950); }
+  .boutique a::after { display: none; }
+  @media (max-width: 1180px) and (min-width: 961px) { nav a, .parent { padding-left: .6em; padding-right: .6em; letter-spacing: .1em; } }
+  .burger { display: none; position: relative; z-index: 2; width: 44px; height: 44px; background: none; border: 0; cursor: pointer; color: inherit; }
+  .burger span { position: absolute; left: 10px; right: 10px; height: 1.5px; background: currentColor; transition: transform .35s var(--ease), top .35s var(--ease); }
+  .burger span:first-child { top: 17px; }
+  .burger span:last-child { top: 26px; }
+  .burger[aria-expanded='true'] span:first-child { top: 21px; transform: rotate(45deg); }
+  .burger[aria-expanded='true'] span:last-child { top: 21px; transform: rotate(-45deg); }
+
+  @media (max-width: 960px) {
+    .burger { display: block; }
+    nav {
+      position: fixed; inset: 0; background: var(--bordeaux-900); color: #fff; display: flex; align-items: center;
+      padding: 120px 32px 48px; opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
+    }
+    .ouvert nav { opacity: 1; visibility: visible; }
+    .ouvert { color: #fff; }
+    .ouvert.defile { background: transparent; box-shadow: none; }
+    nav ul { flex-direction: column; gap: 0; width: 100%; }
+    nav li { border-bottom: 1px solid rgba(255,255,255,.1); opacity: 0; transform: translateY(10px); transition: opacity .4s var(--ease), transform .4s var(--ease); transition-delay: calc(var(--i) * 50ms); }
+    .ouvert nav li { opacity: 1; transform: none; }
+    nav a { font-family: var(--titre); font-size: 1.7rem; letter-spacing: 0; text-transform: none; padding: .45em 0; }
+    nav a::after { display: none; }
+    nav a[aria-current='page'] { color: var(--or-clair); }
+    .parent { display: none; }
+    .sous { position: static; opacity: 1; visibility: visible; transform: none; background: none; color: inherit; border: 0; box-shadow: none; padding: 0; min-width: 0; }
+    .groupe > .sous > li { border-bottom: 1px solid rgba(255,255,255,.1); }
+    .groupe > .sous > li:last-child { border-bottom: 0; }
+    .sous a { font-size: 1.7rem; padding: .45em 0; letter-spacing: 0; }
+    .sous a:hover, .sous a[aria-current='page'] { background: none; color: var(--or-clair); }
+    .boutique { margin: 24px 0 0; border: 0 !important; }
+    .boutique a { font-family: var(--texte); font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; padding: 1em 1.4em; justify-content: center; color: var(--or-clair) !important; }
+    nav { overflow-y: auto; align-items: flex-start; }
+  }
+</style>

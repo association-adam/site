@@ -1,0 +1,26 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BandeauPage from '../../components/BandeauPage.astro';
+import { dateLongue } from '../../lib/utils';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+
+export async function getStaticPaths() {
+  const actus = await getCollection('actualites', ({ data }) => !data.brouillon);
+  return actus.map((actu) => ({ params: { id: actu.id }, props: { actu } }));
+}
+const { actu } = Astro.props;
+const { Content } = await render(actu);
+---
+<Base titre={actu.data.titre} description={actu.data.resume}>
+  <BandeauPage surtitre={`Actualité · ${dateLongue(actu.data.date)}`} titre={actu.data.titre} intro={actu.data.resume} />
+  <section class="section">
+    <div class="conteneur">
+      <article class="prose">
+        {actu.data.image && <img src={actu.data.image} alt="" />}
+        <Content />
+        <p><a class="lien" href="/actualites/"><ArrowLeft size={14} strokeWidth={1.6} /> Toutes les actualités</a></p>
+      </article>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import BandeauPage from '../components/BandeauPage.astro';
+import Reseaux from '../components/Reseaux.astro';
+import reglages from '../data/reglages.json';
+import Mail from '@lucide/astro/icons/mail';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Send from '@lucide/astro/icons/send';
+---
+<Base titre="Contact" description="Contacter l'Académie de droit.">
+  <BandeauPage surtitre="Contact" titre="Nous contacter" intro="Une question, une idée d'événement, une proposition de partenariat ? Écrivez-nous." />
+  <section class="section">
+    <div class="conteneur contact">
+      <div class="coord" data-reveal>
+        <span class="surtitre">Coordonnées</span>
+        <h2>Parlons-en</h2>
+        <dl>
+          <div><dt><Mail size={20} strokeWidth={1.3} /></dt><dd><span>E-mail</span><a href={`mailto:${reglages.email}`}>{reglages.email}</a></dd></div>
+          <div><dt><MapPin size={20} strokeWidth={1.3} /></dt><dd><span>Adresse</span>{reglages.adresse}</dd></div>
+        </dl>
+        <span class="surtitre">Réseaux sociaux</span>
+        <Reseaux />
+      </div>
+      <!-- Formulaire géré par Netlify Forms : les messages arrivent dans le tableau de bord Netlify
+           (et par e-mail si une notification est configurée). -->
+      <form class="carte" data-reveal style="--delai:120ms" name="contact" method="POST" action="/contact/merci/" data-netlify="true" netlify-honeypot="site_web">
+        <div class="carte__corps">
+          <h2>Écrivez-nous</h2>
+          <input type="hidden" name="form-name" value="contact" />
+          <p hidden><label>Ne pas remplir : <input name="site_web" /></label></p>
+          <label>Nom<input name="nom" required autocomplete="name" /></label>
+          <label>E-mail<input type="email" name="email" required autocomplete="email" /></label>
+          <label>Objet
+            <select name="objet">
+              <option>Question générale</option>
+              <option>Événement</option>
+              <option>Partenariat</option>
+              <option>Adhésion</option>
+              <option>Autre</option>
+            </select>
+          </label>
+          <label>Message<textarea name="message" rows="6" required></textarea></label>
+          <button class="bouton" type="submit">Envoyer <Send size={15} strokeWidth={1.6} /></button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1.3fr; gap: clamp(40px, 7vw, 96px); align-items: start; }
+  dl { margin: 0 0 40px; display: grid; gap: 22px; }
+  dl div { display: flex; gap: 18px; align-items: start; }
+  dt { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border: 1px solid var(--trait); border-radius: 50%; color: var(--bordeaux); }
+  dd { margin: 0; display: flex; flex-direction: column; }
+  dd span { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--gris); margin-bottom: 2px; }
+  form .carte__corps { padding: clamp(28px, 4vw, 44px); gap: 1rem; }
+  form h2 { font-size: 2rem; }
+  form label { display: flex; flex-direction: column; gap: 8px; font-size: .72rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--gris); }
+  input, select, textarea { font: inherit; font-size: 1rem; letter-spacing: 0; text-transform: none; padding: .8em 0; border: 0; border-bottom: 1px solid var(--trait); border-radius: 0; background: transparent; color: var(--encre); transition: border-color .3s var(--ease); }
+  textarea { resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--bordeaux); }
+  form .bouton { margin-top: .8rem; align-self: flex-start; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+</style>

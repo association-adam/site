@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import BandeauPage from '../../components/BandeauPage.astro';
+import CarteActu from '../../components/CarteActu.astro';
+import { actualites } from '../../lib/utils';
+const toutes = await actualites();
+---
+<Base titre="Actualités" description="Les dernières nouvelles de l'Académie de droit.">
+  <BandeauPage surtitre="Actualités" titre="Les nouvelles de l'Académie" intro="Comptes rendus, annonces, résultats de concours et informations pratiques." />
+  <section class="section">
+    <div class="conteneur">
+      <div class="grille">{toutes.map((actu, i) => <CarteActu actu={actu} delai={(i % 3) * 100} />)}</div>
+      {toutes.length === 0 && <p class="vide">Aucune actualité pour le moment.</p>}
+    </div>
+  </section>
+</Base>

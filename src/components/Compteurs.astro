@@ -1,0 +1,46 @@
+---
+// Chiffres clés qui « comptent » jusqu'à leur valeur quand ils apparaissent à l'écran.
+interface Props { chiffres: { valeur: number; suffixe?: string; libelle: string }[] }
+const { chiffres } = Astro.props;
+---
+<dl class="compteurs">
+  {chiffres.map((c, i) => (
+    <div data-reveal style={`--delai:${300 + i * 120}ms`}>
+      <dt><span data-compteur={c.valeur}>{c.valeur}</span>{c.suffixe}</dt>
+      <dd>{c.libelle}</dd>
+    </div>
+  ))}
+</dl>
+<script>
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const io = new IntersectionObserver((entrees) => {
+    entrees.forEach((e) => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const el = e.target as HTMLElement;
+      const cible = Number(el.dataset.compteur);
+      if (reduit || !cible) return;
+      const debut = performance.now(), duree = 1600;
+      const pas = (t: number) => {
+        const p = Math.min((t - debut) / duree, 1);
+        el.textContent = String(Math.round(cible * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(pas);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(pas);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('[data-compteur]').forEach((el) => io.observe(el));
+</script>
+<style>
+  .compteurs { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-top: 1px solid rgba(198,154,98,.35); }
+  .compteurs > div { padding: 28px 24px 4px 0; }
+  .compteurs > div + div { padding-left: 24px; border-left: 1px solid rgba(198,154,98,.25); }
+  dt { font-family: var(--titre); font-size: clamp(2.4rem, 4.5vw, 3.6rem); font-weight: 500; line-height: 1; color: var(--or-clair); font-variant-numeric: lining-nums tabular-nums; }
+  dd { margin: 8px 0 0; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.72); }
+  @media (max-width: 720px) {
+    .compteurs { grid-template-columns: 1fr 1fr; }
+    .compteurs > div:nth-child(3) { padding-left: 0; border-left: 0; }
+    .compteurs > div:nth-child(n+3) { border-top: 1px solid rgba(198,154,98,.18); }
+  }
+</style>

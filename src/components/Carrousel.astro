@@ -1,0 +1,58 @@
+---
+// Carrousel de photos : défilement au doigt (mobile) ou avec les flèches.
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+interface Props { photos: { image: string; legende?: string }[] }
+const { photos } = Astro.props;
+---
+<div class="carrousel" data-carrousel>
+  <ul class="piste" tabindex="0" aria-label="Galerie de photos">
+    {photos.map((p, i) => (
+      <li class="diapo" aria-label={`Photo ${i + 1} sur ${photos.length}`}>
+        <figure>
+          <img src={p.image} alt={p.legende ?? ''} loading="lazy" />
+          {p.legende && <figcaption>{p.legende}</figcaption>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+  <div class="commandes">
+    <span class="compteur"><span data-courant>1</span> / {photos.length}</span>
+    <div>
+      <button type="button" data-prec aria-label="Photo précédente"><ChevronLeft size={20} strokeWidth={1.4} /></button>
+      <button type="button" data-suiv aria-label="Photo suivante"><ChevronRight size={20} strokeWidth={1.4} /></button>
+    </div>
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carrousel]').forEach((c) => {
+    const piste = c.querySelector<HTMLElement>('.piste')!;
+    const diapos = [...piste.children] as HTMLElement[];
+    const courant = c.querySelector('[data-courant]')!;
+    const index = () => Math.round(piste.scrollLeft / (diapos[0].offsetWidth + 24));
+    const aller = (i: number) => {
+      const n = (i + diapos.length) % diapos.length;
+      piste.scrollTo({ left: diapos[n].offsetLeft - piste.offsetLeft, behavior: 'smooth' });
+    };
+    c.querySelector('[data-prec]')!.addEventListener('click', () => aller(index() - 1));
+    c.querySelector('[data-suiv]')!.addEventListener('click', () => aller(index() + 1));
+    piste.addEventListener('scroll', () => { courant.textContent = String(Math.min(index() + 1, diapos.length)); }, { passive: true });
+  });
+</script>
+<style>
+  .piste { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 880px); gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .piste::-webkit-scrollbar { display: none; }
+  .diapo { scroll-snap-align: start; }
+  figure { margin: 0; position: relative; overflow: hidden; border-radius: var(--rayon); aspect-ratio: 16 / 10; background: var(--bordeaux-900); }
+  figure img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+  .diapo:hover img { transform: scale(1.03); }
+  figcaption { position: absolute; inset: auto 0 0; padding: 48px 24px 20px; color: #fff; font-family: var(--titre); font-size: 1.25rem; font-style: italic; background: linear-gradient(transparent, rgba(30,5,8,.8)); }
+  .commandes { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+  .compteur { font-family: var(--titre); font-size: 1.2rem; color: var(--gris); }
+  .commandes div { display: flex; gap: 10px; }
+  button { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: var(--bordeaux); cursor: pointer; transition: background .3s var(--ease), color .3s var(--ease); }
+  button:hover { background: var(--bordeaux); color: #fff; border-color: var(--bordeaux); }
+  :global(.section--sombre) button { color: var(--or-clair); }
+  :global(.section--sombre) button:hover { background: var(--or); color: var(--bordeaux-950); border-color: var(--or); }
+  :global(.section--sombre) .compteur { color: rgba(255,255,255,.6); }
+</style>

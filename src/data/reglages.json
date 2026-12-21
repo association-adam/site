@@ -1,0 +1,57 @@
+{
+  "nom": "Académie de droit",
+  "sigle": "ADAM",
+  "sous_titre": "Association des étudiants de la Faculté de droit et de science politique d'Aix-Marseille Université",
+  "accroche": "Conférences, concours d'éloquence, rencontres professionnelles et vie étudiante : l'association des étudiants en droit d'Aix-Marseille.",
+  "presentation": "L'Académie de droit rassemble les étudiantes et étudiants de la Faculté de droit d'Aix-Marseille autour de projets académiques, culturels et festifs. Nous organisons des conférences avec des professionnels du droit, des concours de plaidoirie et d'éloquence, des sessions de révision et des événements tout au long de l'année.",
+  "photo_accueil": "/uploads/bureau-2026.jpg",
+  "chiffres": [
+    {
+      "valeur": 300,
+      "suffixe": "+",
+      "libelle": "adhérents"
+    },
+    {
+      "valeur": 25,
+      "suffixe": "",
+      "libelle": "événements par an"
+    },
+    {
+      "valeur": 5,
+      "suffixe": "",
+      "libelle": "pôles"
+    },
+    {
+      "valeur": 12,
+      "suffixe": "",
+      "libelle": "partenaires"
+    }
+  ],
+  "photo_bureau": "/uploads/bureau-2026.jpg",
+  "legende_photo_bureau": "Le bureau 2026-2027",
+  "galerie": [
+    {
+      "image": "/uploads/bureau-2026.jpg",
+      "legende": "Le bureau 2026-2027"
+    }
+  ],
+  "email": "contact@academie-droit.fr",
+  "adresse": "Faculté de droit et de science politique, 3 avenue Robert Schuman, 13100 Aix-en-Provence",
+  "adhesion_lien": "",
+  "merch_lien": "",
+  "merch_texte": "Tote bags, mugs et pulls aux couleurs de l'Académie : commandez-les en ligne, retrait à la fac.",
+  "reseaux": [
+    {
+      "nom": "Instagram",
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "nom": "LinkedIn",
+      "url": "https://www.linkedin.com/"
+    },
+    {
+      "nom": "Facebook",
+      "url": "https://www.facebook.com/"
+    }
+  ]
+}

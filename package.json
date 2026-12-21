@@ -1,0 +1,22 @@
+{
+  "name": "site-academie-droit",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "cms": "npx decap-server"
+  },
+  "dependencies": {
+    "@lucide/astro": "1.71.0",
+    "astro": "7.4.13"
+  },
+  "allowScripts": {
+    "sharp": false
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  }
+}

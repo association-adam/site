@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Clock from '@lucide/astro/icons/clock';
+import { jour, mois, heure, finEvenement } from '../lib/utils';
+interface Props { evt: CollectionEntry<'evenements'>; delai?: number }
+const { evt, delai = 0 } = Astro.props;
+const d = evt.data;
+const annee = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', year: 'numeric' }).format(d.debut);
+const jourSemaine = new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', weekday: 'long' }).format(d.debut);
+---
+<article class="carte evt" data-fin={finEvenement(d).getTime()} data-reveal style={`--delai:${delai}ms`}>
+  <div class="carte__corps">
+    <div class="haut">
+      <time class="date" datetime={d.debut.toISOString()}>
+        <span class="j">{jour(d.debut)}</span>
+        <span class="m">{mois(d.debut)} {annee}</span>
+      </time>
+      <span class="etiquette">{d.categorie}</span>
+    </div>
+    <h3><a class="etendu" href={`/agenda/${evt.id}/`}>{d.titre}</a></h3>
+    <p>{d.resume}</p>
+    <div class="infos">
+      <span class="meta"><Clock size={15} strokeWidth={1.6} /> <span class="cap">{`${jourSemaine}, ${heure(d.debut)}${d.fin ? ` – ${heure(d.fin)}` : ''}`}</span></span>
+      <span class="meta"><MapPin size={15} strokeWidth={1.6} /> {d.lieu}</span>
+    </div>
+  </div>
+</article>
+<style>
+  .haut { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding-bottom: 18px; margin-bottom: 8px; border-bottom: 1px solid var(--trait); }
+  .date { display: flex; flex-direction: column; line-height: 1; color: var(--bordeaux); }
+  .j { font-family: var(--titre); font-size: 3.2rem; font-weight: 500; }
+  .m { font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--gris); margin-top: 6px; }
+  .etiquette { margin-top: 6px; }
+  h3 { font-size: 1.55rem; }
+  .infos { display: grid; gap: 4px; margin-top: auto; padding-top: 14px; }
+  .cap::first-letter { text-transform: uppercase; }
+  .cap { display: inline-block; }
+  .evt.passe .date { color: var(--gris); }
+  .evt.passe { opacity: .78; }
+</style>

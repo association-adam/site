@@ -1,0 +1,36 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import Base from '../layouts/Base.astro';
+import BandeauPage from '../components/BandeauPage.astro';
+import reglages from '../data/reglages.json';
+
+const page = (await getEntry('pages', 'academie'))!;
+const { Content } = await render(page);
+---
+<Base titre={page.data.titre} description={page.data.intro}>
+  <BandeauPage surtitre="L'Académie" titre={page.data.titre} intro={page.data.intro} />
+  <section class="section">
+    <div class="conteneur disposition">
+      <article class="prose" data-reveal><Content /></article>
+      <aside data-reveal style="--delai:120ms">
+        {page.data.image && <img src={page.data.image} alt="" loading="lazy" />}
+        <div class="liens">
+          <a class="bouton" href="/bureau/">Le bureau et les pôles <ArrowRight size={16} strokeWidth={1.6} /></a>
+          {reglages.adhesion_lien && <a class="bouton bouton--contour" href={reglages.adhesion_lien} target="_blank" rel="noopener">Adhérer</a>}
+          {reglages.merch_lien && <a class="bouton bouton--contour" href={reglages.merch_lien} target="_blank" rel="noopener">La boutique <ShoppingBag size={16} strokeWidth={1.6} /></a>}
+          <a class="lien" href="/faq/">Questions fréquentes <ArrowRight size={14} strokeWidth={1.6} /></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .disposition { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(40px, 7vw, 96px); align-items: start; }
+  aside { position: sticky; top: 110px; }
+  aside img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--rayon); margin-bottom: 28px; }
+  .liens { display: grid; gap: 12px; justify-items: start; }
+  .liens .lien { margin-top: 8px; }
+  @media (max-width: 860px) { .disposition { grid-template-columns: 1fr; } aside { position: static; } }
+</style>

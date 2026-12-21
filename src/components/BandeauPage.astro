@@ -1,0 +1,29 @@
+---
+interface Props { surtitre?: string; titre: string; intro?: string; image?: string }
+const { surtitre, titre, intro, image } = Astro.props;
+---
+<section class:list={['bandeau-page', { 'avec-image': image }]}>
+  {image && <img class="fond" src={image} alt="" />}
+  <img class="embleme" src="/images/embleme-or.webp" alt="" aria-hidden="true" width="399" height="347" />
+  <div class="conteneur contenu">
+    <nav class="fil" aria-label="Fil d'Ariane"><a href="/">Accueil</a><span aria-hidden="true">/</span><span>{surtitre ?? titre}</span></nav>
+    <h1>{titre}</h1>
+    {intro && <p>{intro}</p>}
+    <slot />
+  </div>
+</section>
+<style>
+  .bandeau-page { position: relative; overflow: hidden; background: var(--bordeaux-900); color: #fff; padding: calc(92px + clamp(56px, 9vw, 104px)) 0 clamp(56px, 8vw, 88px); isolation: isolate; }
+  .bandeau-page::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(198,154,98,.5), transparent); }
+  .fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .35; filter: saturate(.7); }
+  .avec-image::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--bordeaux-900) 20%, rgba(43,7,12,.6)); }
+  .embleme { position: absolute; right: max(-60px, calc(50% - 720px)); top: 50%; width: min(420px, 45vw); height: auto; transform: translateY(-42%); opacity: .07; z-index: -1; pointer-events: none; }
+  .contenu { animation: monte .9s var(--ease) both; }
+  .fil { display: flex; gap: 10px; font-size: .7rem; letter-spacing: .22em; text-transform: uppercase; color: var(--or-clair); margin-bottom: 1.4rem; }
+  .fil a { color: rgba(255,255,255,.6); text-decoration: none; }
+  .fil a:hover { color: #fff; }
+  .fil span[aria-hidden] { color: rgba(255,255,255,.3); }
+  h1 { margin: 0; max-width: 18ch; }
+  p { color: rgba(255,255,255,.75); margin: 1.2rem 0 0; max-width: 58ch; font-size: 1.08rem; }
+  @keyframes monte { from { opacity: 0; transform: translateY(14px); } }
+</style>

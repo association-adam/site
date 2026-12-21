@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import Gift from '@lucide/astro/icons/gift';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Base from '../layouts/Base.astro';
+import BandeauPage from '../components/BandeauPage.astro';
+import reglages from '../data/reglages.json';
+import { initiales } from '../lib/utils';
+
+const partenaires = (await getCollection('partenaires')).sort((a, b) => a.data.ordre - b.data.ordre);
+---
+<Base titre="Partenaires" description="Les partenaires de l'Académie de droit et les avantages réservés aux adhérents.">
+  <BandeauPage surtitre="Partenaires" titre="Ils soutiennent l'Académie" intro="Cabinets, institutions, entreprises et commerces : merci à nos partenaires. Découvrez les avantages réservés aux adhérents." />
+  <section class="section">
+    <div class="conteneur">
+      <div class="grille">
+        {partenaires.map((p, i) => (
+          <article class="carte" data-reveal style={`--delai:${(i % 3) * 100}ms`}>
+            <div class="logo">{p.data.logo ? <img src={p.data.logo} alt={p.data.nom} loading="lazy" /> : <span aria-hidden="true">{initiales(p.data.nom.replace(/\(.*\)|\b(de|du|des|d'|la|le|l')\b/gi, ''))}</span>}</div>
+            <div class="carte__corps">
+              <span class="etiquette">{p.data.niveau}</span>
+              <h3>{p.data.nom}</h3>
+              {p.data.avantage && <p class="avantage"><Gift size={17} strokeWidth={1.5} /> {p.data.avantage}</p>}
+              {p.data.site && <a class="lien" href={p.data.site} target="_blank" rel="noopener">Site du partenaire <ArrowUpRight size={14} strokeWidth={1.6} /></a>}
+            </div>
+          </article>
+        ))}
+      </div>
+      {partenaires.length === 0 && <p class="vide">Nos partenaires seront bientôt présentés ici.</p>}
+    </div>
+  </section>
+  <section class="section section--sombre devenir">
+    <div class="conteneur" data-reveal>
+      <div class="ornement" aria-hidden="true"><span></span></div>
+      <h2>Devenir <em>partenaire</em></h2>
+      <p>Vous souhaitez soutenir l'Académie et rencontrer les futurs juristes d'Aix-Marseille ? Écrivez-nous, nous vous enverrons notre dossier de partenariat.</p>
+      <a class="bouton bouton--or" href={`mailto:${reglages.email}?subject=Partenariat`}>Nous contacter <ArrowRight size={16} strokeWidth={1.6} /></a>
+    </div>
+  </section>
+</Base>
+<style>
+  .logo { height: 150px; display: grid; place-items: center; padding: 28px; background: var(--papier); border-bottom: 1px solid var(--trait); font-family: var(--titre); font-size: 2.6rem; font-weight: 500; letter-spacing: .08em; text-align: center; color: var(--or); }
+  .logo img { max-height: 90px; width: auto; object-fit: contain; }
+  .avantage { display: flex; gap: .6em; align-items: start; color: var(--encre) !important; margin: .4rem 0 .8rem !important; }
+  .avantage :global(svg) { color: var(--or); flex: none; margin-top: 4px; }
+  .carte .lien { margin-top: auto; align-self: flex-start; }
+  .devenir { text-align: center; }
+  .devenir .ornement { justify-content: center; }
+  .devenir p { color: rgba(248,245,239,.75); max-width: 56ch; margin: 0 auto 32px; }
+</style>

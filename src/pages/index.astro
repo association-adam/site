@@ -1,0 +1,194 @@
+---
+import { getCollection } from 'astro:content';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Mic from '@lucide/astro/icons/mic';
+import Landmark from '@lucide/astro/icons/landmark';
+import BookOpen from '@lucide/astro/icons/book-open';
+import Users from '@lucide/astro/icons/users';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import Base from '../layouts/Base.astro';
+import CarteEvenement from '../components/CarteEvenement.astro';
+import CarteActu from '../components/CarteActu.astro';
+import TriEvenements from '../components/TriEvenements.astro';
+import Compteurs from '../components/Compteurs.astro';
+import Carrousel from '../components/Carrousel.astro';
+import DefilePartenaires from '../components/DefilePartenaires.astro';
+import Reseaux from '../components/Reseaux.astro';
+import reglages from '../data/reglages.json';
+import { evenements, actualites, finEvenement, maintenantParis } from '../lib/utils';
+
+const maintenant = maintenantParis();
+// On garde une marge de 6 événements : le navigateur retire ceux qui sont passés depuis.
+const prochains = (await evenements()).filter((e) => finEvenement(e.data) >= maintenant).slice(0, 6);
+const dernieres = (await actualites()).slice(0, 3);
+const partenaires = (await getCollection('partenaires')).sort((a, b) => a.data.ordre - b.data.ordre);
+const galerie = (reglages.galerie ?? []).filter((p) => p.image);
+
+const missions = [
+  { icone: Mic, titre: 'Éloquence', texte: 'Concours de plaidoirie et d’éloquence, ateliers de prise de parole.' },
+  { icone: Landmark, titre: 'Rencontres', texte: 'Conférences avec avocats, magistrats et universitaires.' },
+  { icone: BookOpen, titre: 'Réussite', texte: 'Sessions de révision, fiches méthodo et tutorat entre étudiants.' },
+  { icone: Users, titre: 'Vie étudiante', texte: 'Soirées, gala et événements tout au long de l’année.' },
+];
+---
+<Base accueil>
+  <section class="hero">
+    <img class="hero__photo" src={reglages.photo_accueil} alt="" fetchpriority="high" />
+    <div class="conteneur hero__contenu">
+      <p class="hero__sur">Aix-Marseille Université<span> · Faculté de droit et de science politique</span></p>
+      <h1>L'Académie<br /><em>de droit</em></h1>
+      <p class="accroche">{reglages.accroche}</p>
+      <div class="actions">
+        <a class="bouton bouton--or" href="/agenda/">Voir l'agenda <ArrowRight size={16} strokeWidth={1.6} /></a>
+        <a class="bouton bouton--clair" href="/bureau/">Rencontrer le bureau</a>
+      </div>
+      {reglages.chiffres?.length > 0 && <Compteurs chiffres={reglages.chiffres} />}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur">
+      <div class="entete-section" data-reveal>
+        <div><span class="surtitre">Agenda</span><h2>Prochains <em>rendez-vous</em></h2></div>
+        <a class="lien" href="/agenda/">Tout l'agenda <ArrowRight size={14} strokeWidth={1.6} /></a>
+      </div>
+      <div class="grille" data-a-venir data-limite="3">
+        {prochains.map((evt, i) => <CarteEvenement evt={evt} delai={i * 100} />)}
+        {prochains.length === 0 && <p class="vide">Aucun événement à venir pour le moment. Revenez bientôt !</p>}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sombre apropos-section">
+    <img class="filigrane" src="/images/embleme-or.webp" alt="" aria-hidden="true" loading="lazy" />
+    <div class="conteneur apropos">
+      <div data-reveal>
+        <span class="surtitre">L'association</span>
+        <h2>Faire vivre le droit <em>au-delà</em> de l'amphithéâtre</h2>
+        <p class="texte">{reglages.presentation}</p>
+        <div class="actions">
+          <a class="bouton bouton--or" href="/bureau/">Le bureau et les pôles <ArrowRight size={16} strokeWidth={1.6} /></a>
+          {reglages.adhesion_lien && <a class="bouton bouton--clair" href={reglages.adhesion_lien} target="_blank" rel="noopener">Adhérer</a>}
+        </div>
+      </div>
+      <ul class="missions">
+        {missions.map((m, i) => (
+          <li data-reveal style={`--delai:${i * 100}ms`}>
+            <m.icone size={26} strokeWidth={1.2} />
+            <h3>{m.titre}</h3>
+            <p>{m.texte}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur">
+      <div class="entete-section" data-reveal>
+        <div><span class="surtitre">Actualités</span><h2>La vie de <em>l'Académie</em></h2></div>
+        <a class="lien" href="/actualites/">Toutes les actualités <ArrowRight size={14} strokeWidth={1.6} /></a>
+      </div>
+      <div class="grille">
+        {dernieres.map((actu, i) => <CarteActu actu={actu} delai={i * 100} />)}
+      </div>
+      {dernieres.length === 0 && <p class="vide">Aucune actualité pour le moment.</p>}
+    </div>
+  </section>
+
+  {galerie.length >= 2 && (
+    <section class="section section--alt">
+      <div class="conteneur">
+        <div class="entete-section" data-reveal><div><span class="surtitre">En images</span><h2>Retour en <em>photos</em></h2></div></div>
+        <div data-reveal><Carrousel photos={galerie} /></div>
+      </div>
+    </section>
+  )}
+
+  {partenaires.length > 0 && (
+    <section class="section section--alt partenaires">
+      <div class="conteneur">
+        <div class="entete-section" data-reveal>
+          <div><span class="surtitre">Ils nous soutiennent</span><h2>Nos <em>partenaires</em></h2></div>
+          <a class="lien" href="/partenaires/">Avantages partenaires <ArrowRight size={14} strokeWidth={1.6} /></a>
+        </div>
+      </div>
+      <div data-reveal><DefilePartenaires partenaires={partenaires} /></div>
+    </section>
+  )}
+
+  {reglages.merch_lien && (
+    <section class="section section--sombre boutique">
+      <div class="conteneur boutique__contenu" data-reveal>
+        <img src="/images/embleme-or.webp" alt="" aria-hidden="true" loading="lazy" />
+        <div>
+          <span class="surtitre">La boutique</span>
+          <h2>Portez les couleurs <em>de l'Académie</em></h2>
+          <p>{reglages.merch_texte}</p>
+        </div>
+        <a class="bouton bouton--or" href={reglages.merch_lien} target="_blank" rel="noopener">Commander sur HelloAsso <ShoppingBag size={16} strokeWidth={1.6} /></a>
+      </div>
+    </section>
+  )}
+
+  <section class="section suivre">
+    <div class="conteneur" data-reveal>
+      <div class="ornement" aria-hidden="true"><span></span></div>
+      <h2>Suivez l'Académie</h2>
+      <p class="intro">Annonces, photos et coulisses, en direct sur nos réseaux.</p>
+      <Reseaux />
+    </div>
+  </section>
+  <TriEvenements />
+</Base>
+
+<style>
+  .hero { position: relative; min-height: max(640px, 100svh); display: flex; align-items: flex-end; color: #fff; overflow: hidden; isolation: isolate; background: var(--bordeaux-950); }
+  .hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: -2; animation: zoom 14s var(--ease) both; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
+      linear-gradient(180deg, rgba(30,5,8,.55) 0%, rgba(30,5,8,.78) 45%, rgba(30,5,8,.96) 100%); }
+  @media (min-width: 1000px) {
+    /* Sur grand écran, la photo occupe la droite et le texte reste lisible à gauche. */
+    .hero__photo { left: 40%; width: 60%; object-position: center 35%; }
+    .hero::before { background:
+      linear-gradient(90deg, var(--bordeaux-950) 0%, var(--bordeaux-950) 40%, rgba(30,5,8,.5) 54%, rgba(30,5,8,.05) 76%),
+      linear-gradient(0deg, rgba(30,5,8,.95) 0%, rgba(30,5,8,0) 38%); }
+  }
+  @media (max-width: 640px) { .hero__sur span { display: none; } }
+  .hero__contenu { padding-top: 160px; padding-bottom: 48px; }
+  .hero__contenu > * { animation: monte 1s var(--ease) both; }
+  .hero__contenu > :nth-child(2) { animation-delay: .1s; }
+  .hero__contenu > :nth-child(3) { animation-delay: .2s; }
+  .hero__contenu > :nth-child(4) { animation-delay: .3s; }
+  .hero__sur { font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; color: var(--or-clair); max-width: 62ch; line-height: 1.8; margin-bottom: 1.4rem; }
+  .hero h1 { font-size: clamp(3.4rem, 9vw, 7rem); line-height: .92; margin: 0 0 .35em; font-weight: 500; }
+  .accroche { font-size: clamp(1.05rem, 1.8vw, 1.22rem); color: rgba(255,255,255,.82); max-width: 50ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; margin: 36px 0 64px; }
+  @keyframes zoom { from { transform: scale(1.08); } }
+  @keyframes monte { from { opacity: 0; transform: translateY(20px); } }
+
+  .apropos-section { position: relative; overflow: hidden; isolation: isolate; }
+  .filigrane { position: absolute; left: -120px; bottom: -80px; width: 520px; opacity: .05; z-index: -1; }
+  .apropos { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(40px, 7vw, 96px); align-items: center; }
+  .texte { color: rgba(248,245,239,.75); font-size: 1.06rem; max-width: 56ch; }
+  .apropos .actions { margin: 32px 0 0; }
+  .missions { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(198,154,98,.25); border-left: 1px solid rgba(198,154,98,.25); }
+  .missions li { padding: 32px 28px; border-right: 1px solid rgba(198,154,98,.25); border-bottom: 1px solid rgba(198,154,98,.25); transition: background .4s var(--ease); }
+  .missions li:hover { background: rgba(198,154,98,.06); }
+  .missions :global(svg) { color: var(--or); margin-bottom: 18px; }
+  .missions h3 { font-size: 1.5rem; margin-bottom: .3em; }
+  .missions p { margin: 0; color: rgba(248,245,239,.65); font-size: .95rem; }
+  @media (max-width: 900px) { .apropos { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { .missions { grid-template-columns: 1fr; } }
+
+  .boutique { padding: clamp(56px, 8vw, 88px) 0; }
+  .boutique__contenu { display: grid; grid-template-columns: auto 1fr auto; gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .boutique__contenu img { width: 120px; opacity: .9; }
+  .boutique h2 { margin-bottom: .3em; }
+  .boutique p { margin: 0; color: rgba(248,245,239,.72); max-width: 52ch; }
+  @media (max-width: 860px) { .boutique__contenu { grid-template-columns: 1fr; } .boutique__contenu img { width: 84px; } }
+  .suivre { text-align: center; }
+  .suivre .ornement { justify-content: center; }
+  .suivre .intro { margin: 0 auto 28px; }
+  .suivre :global(.reseaux) { justify-content: center; }
+</style>

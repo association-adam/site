@@ -1,0 +1,55 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import BandeauPage from '../../components/BandeauPage.astro';
+import { dateLongue, heure } from '../../lib/utils';
+import CalendarDays from '@lucide/astro/icons/calendar-days';
+import Clock from '@lucide/astro/icons/clock';
+import MapPin from '@lucide/astro/icons/map-pin';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+
+export async function getStaticPaths() {
+  const evts = await getCollection('evenements', ({ data }) => !data.brouillon);
+  return evts.map((evt) => ({ params: { id: evt.id }, props: { evt } }));
+}
+const { evt } = Astro.props;
+const d = evt.data;
+const { Content } = await render(evt);
+---
+<Base titre={d.titre} description={d.resume}>
+  <BandeauPage surtitre={d.categorie} titre={d.titre} intro={d.resume} />
+  <section class="section">
+    <div class="conteneur fiche">
+      <article class="prose">
+        {d.image && <img src={d.image} alt="" />}
+        <Content />
+        <p><a class="lien" href="/agenda/"><ArrowLeft size={14} strokeWidth={1.6} /> Retour à l'agenda</a></p>
+      </article>
+      <aside class="carte" data-reveal>
+        <div class="carte__corps">
+          <h3>Infos pratiques</h3>
+          <dl>
+            <div><dt><CalendarDays size={18} strokeWidth={1.4} /> Date</dt><dd class="cap">{dateLongue(d.debut)}</dd></div>
+            <div><dt><Clock size={18} strokeWidth={1.4} /> Horaire</dt><dd>{heure(d.debut)}{d.fin && ` – ${heure(d.fin)}`}</dd></div>
+            <div><dt><MapPin size={18} strokeWidth={1.4} /> Lieu</dt><dd>{d.lieu}</dd></div>
+          </dl>
+          {d.lien_inscription && <a class="bouton" href={d.lien_inscription} target="_blank" rel="noopener">S'inscrire <ArrowUpRight size={16} strokeWidth={1.6} /></a>}
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .fiche { display: grid; grid-template-columns: 1fr 340px; gap: clamp(40px, 6vw, 80px); align-items: start; }
+  aside { position: sticky; top: 110px; border-top: 2px solid var(--or); }
+  aside h3 { font-size: 1.6rem; margin-bottom: .4rem; }
+  dl { margin: 0 0 1.4rem; display: grid; }
+  dl div { padding: 14px 0; border-bottom: 1px solid var(--trait); }
+  dt { display: flex; align-items: center; gap: 8px; font-size: .68rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--gris); }
+  dt :global(svg) { color: var(--or); }
+  dd { margin: .35rem 0 0; font-family: var(--titre); font-size: 1.25rem; font-weight: 600; }
+  .cap::first-letter { text-transform: uppercase; }
+  aside .bouton { justify-content: center; }
+  @media (max-width: 860px) { .fiche { grid-template-columns: 1fr; } aside { position: static; order: -1; } }
+</style>
