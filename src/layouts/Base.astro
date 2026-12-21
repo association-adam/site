@@ -31,16 +31,11 @@ const imageAbs = new URL(image, Astro.site ?? Astro.url).href;
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
     <script is:inline>document.documentElement.classList.add('js');</script>
     <script is:inline>
-      // Liens reçus par e-mail (invitation, mot de passe oublié) : on affiche la
-      // fenêtre de connexion en français, puis on envoie vers l'espace bureau.
+      // Liens reçus par e-mail (invitation, mot de passe oublié…) : Netlify les fait
+      // pointer vers l'accueil. On les renvoie tout de suite vers l'espace bureau,
+      // qui affiche la fenêtre de création ou de changement de mot de passe.
       if (/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)) {
-        var s = document.createElement('script');
-        s.src = 'https://identity.netlify.com/v1/netlify-identity-widget.js';
-        s.onload = function () {
-          netlifyIdentity.on('login', function () { location.href = '/admin/'; });
-          netlifyIdentity.init({ locale: 'fr' });
-        };
-        document.head.appendChild(s);
+        location.replace('/admin/' + location.hash);
       }
     </script>
   </head>
