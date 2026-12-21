@@ -7,8 +7,12 @@ mettre le site à jour. Tout se fait dans votre navigateur (Chrome, Firefox, Saf
 
 ## 1. Votre première connexion
 
-1. Vous recevez un e-mail **« Bienvenue dans l'espace bureau »**.
-2. Cliquez sur **« Créer mon mot de passe »**, choisissez un mot de passe : c'est tout.
+1. Vous recevez un e-mail **en anglais** (c'est normal) intitulé
+   **« You've been invited to join academie-droit-amu.netlify.app »**, envoyé par Netlify,
+   l'hébergeur du site.
+2. Cliquez sur le lien **« Accept the invite »**.
+3. Le site s'ouvre avec une fenêtre **« Complete your signup »** : choisissez un mot de passe
+   dans le champ *Password*, puis cliquez sur **« Sign up »**. C'est tout.
 
 Ensuite, pour vous connecter :
 
@@ -16,8 +20,9 @@ Ensuite, pour vous connecter :
   (ex. `academie-droit-amu.netlify.app/admin`), ou cliquez sur **« Espace bureau »** tout en bas du site ;
 - entrez votre **e-mail** et votre **mot de passe**.
 
-**Mot de passe oublié ?** Cliquez sur « Mot de passe oublié » dans la fenêtre de connexion :
-vous recevrez un e-mail pour en choisir un nouveau.
+**Mot de passe oublié ?** Dans la fenêtre de connexion, cliquez sur **« Forgot password? »** :
+vous recevrez un e-mail en anglais (« Reset your password »). Cliquez sur le lien et choisissez
+un nouveau mot de passe.
 
 ## 2. Comment ça marche
 
@@ -161,6 +166,6 @@ ou le pôle communication). Imprimez la fiche ci-dessous et rangez-la dans le cl
 | Problème | Solution |
 |---|---|
 | Ma modification n'apparaît pas | Attendre 2 minutes, puis recharger la page. |
-| Je n'arrive pas à me connecter | « Mot de passe oublié » ; sinon demander au ou à la responsable du site de vous réinviter. |
-| Je n'ai pas reçu l'e-mail d'invitation | Regarder dans les spams. |
+| Je n'arrive pas à me connecter | « Forgot password? » ; sinon demander au ou à la responsable du site de vous réinviter. |
+| Je n'ai pas reçu l'e-mail d'invitation | Regarder dans les spams : il est en anglais et vient de Netlify. |
 | Le site ne se met plus à jour | Contacter la personne technique : la dernière version qui fonctionnait reste en ligne en attendant. |

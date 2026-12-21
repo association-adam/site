@@ -58,11 +58,12 @@ aucun compte GitHub n'est nécessaire de leur côté.
 3. **Identity** : *Project configuration → Identity → Enable Identity*, puis :
    - *Registration preferences* → **Invite only** (personne ne peut s'inscrire seul) ;
    - *Services → Git Gateway* → **Enable Git Gateway** ;
-   - *Emails* → pour chaque modèle, indiquer le chemin du modèle en français :
-     invitation `/emails/invitation.html`, confirmation `/emails/confirmation.html`,
-     récupération `/emails/recuperation.html`, changement d'e-mail `/emails/changement-email.html`.
+   - *Emails* : la personnalisation des modèles est réservée à l'offre Pro de Netlify (constaté
+     en décembre 2026). Sur l'offre gratuite, les e-mails partent en anglais ; le guide du bureau
+     l'explique. Les modèles en français restent prêts dans `public/emails/` (invitation,
+     confirmation, récupération, changement d'e-mail) si l'asso passe un jour en Pro.
 4. **Inviter le bureau** : *Identity → Invite users* → saisir les adresses e-mail. Chaque membre
-   reçoit un e-mail en français, choisit son mot de passe et arrive directement dans `/admin/`.
+   reçoit un e-mail (en anglais, voir ci-dessus), choisit son mot de passe et arrive directement dans `/admin/`.
 5. **Formulaire de contact** : *Forms* → activer la détection, puis *Form notifications* → e-mail
    vers l'adresse de l'association.
 6. Adresse actuelle : `academie-droit-amu.netlify.app`. En cas de nom de domaine, la remplacer dans
