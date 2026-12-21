@@ -19,8 +19,8 @@ backend:
 # Pour tester l'admin sur votre ordinateur : `npm run cms` puis `npm run dev`, et ouvrir /admin/.
 local_backend: true
 
-site_url: https://academie-droit.netlify.app
-display_url: https://academie-droit.netlify.app
+site_url: https://academie-droit-amu.netlify.app
+display_url: https://academie-droit-amu.netlify.app
 logo_url: /images/logo-192.png
 
 media_folder: public/uploads

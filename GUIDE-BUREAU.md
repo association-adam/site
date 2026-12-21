@@ -13,7 +13,7 @@ mettre le site à jour. Tout se fait dans votre navigateur (Chrome, Firefox, Saf
 Ensuite, pour vous connecter :
 
 - allez sur l'adresse du site suivie de **`/admin`**
-  (ex. `academie-droit.netlify.app/admin`), ou cliquez sur **« Espace bureau »** tout en bas du site ;
+  (ex. `academie-droit-amu.netlify.app/admin`), ou cliquez sur **« Espace bureau »** tout en bas du site ;
 - entrez votre **e-mail** et votre **mot de passe**.
 
 **Mot de passe oublié ?** Cliquez sur « Mot de passe oublié » dans la fenêtre de connexion :
